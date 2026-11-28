@@ -40,6 +40,12 @@ if (fs.existsSync(emcBuildGradle)) {
   emc = emc.replace(/^if \(KOTLIN_MAJOR_VERSION >= 2\) \{\n  apply plugin: 'org\.jetbrains\.kotlin\.plugin\.compose'\n\}\n/m, '');
   // Also remove the KOTLIN_MAJOR_VERSION references that are now undefined
   emc = emc.replace(/^  if \(KOTLIN_MAJOR_VERSION < 2\) \{[\s\S]*?^  \}\n/m, '');
+  // Remove compose: true from buildFeatures - we don't use Jetpack Compose
+  emc = emc.replace(/^\s*compose true\r?\n/m, '');
+  // Remove composeOptions block
+  emc = emc.replace(/^\s*composeOptions \{[\s\S]*?^\s*\}\n/m, '');
+  // Remove compose foundation dependency
+  emc = emc.replace(/^\s*implementation 'androidx\.compose\.foundation:foundation-android:[^']*'\r?\n/m, '');
   if (emc !== emcOriginal) {
     fs.writeFileSync(emcBuildGradle, emc);
     console.log('Patched: expo-modules-core (removed compose plugin to avoid version conflict)');
