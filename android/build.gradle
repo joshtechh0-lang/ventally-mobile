@@ -5,18 +5,11 @@ buildscript {
         compileSdkVersion = 35
         targetSdkVersion = 34
         ndkVersion = "27.3.13750724"
-        kotlinVersion = "2.1.0"
+        kotlinVersion = "1.9.25"
     }
     repositories {
         google()
         mavenCentral()
-    }
-    configurations.all {
-        resolutionStrategy {
-            force "org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0"
-            force "org.jetbrains.kotlin:kotlin-gradle-plugin-api:2.1.0"
-            force "org.jetbrains.kotlin:kotlin-stdlib:2.1.0"
-        }
     }
     dependencies {
         classpath("com.android.tools.build:gradle")
@@ -32,7 +25,7 @@ allprojects {
         resolutionStrategy.eachDependency { DependencyResolveDetails details ->
             if (details.requested.group == 'org.jetbrains.kotlin' &&
                 details.requested.name == 'kotlin-compose-compiler-plugin-embeddable') {
-                details.useVersion '2.1.0'
+                details.useVersion '1.9.25'
             }
         }
     }
