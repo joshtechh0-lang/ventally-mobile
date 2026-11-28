@@ -27,6 +27,15 @@ allprojects {
                 details.requested.name == 'kotlin-compose-compiler-plugin-embeddable') {
                 details.useVersion '1.9.25'
             }
+            if (details.requested.group == 'com.google.android.gms' &&
+                (details.requested.name == 'play-services-measurement-api' ||
+                 details.requested.name == 'play-services-measurement-impl' ||
+                 details.requested.name == 'play-services-measurement' ||
+                 details.requested.name == 'play-services-measurement-base' ||
+                 details.requested.name == 'play-services-measurement-sdk' ||
+                 details.requested.name == 'play-services-measurement-sdk-api')) {
+                details.useVersion '22.1.2'
+            }
         }
     }
     repositories {
