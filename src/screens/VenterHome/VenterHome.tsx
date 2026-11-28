@@ -602,37 +602,21 @@ const handleChat = async () => {
             </View>
           </TouchableOpacity>
         </GlassWrapper> */}
-        <Button
-          title={t('VenterHome.yourReflection')}
-          onPress={() => {
-            if (reflection) {
-              // @ts-ignore - nested navigation params
-              navigation.navigate(routes.venterInternal, {
-                screen: routes.venterReflectionDetail,
-                params: { reflection: reflection }
-              });
-            } else {
-              // @ts-ignore - nested navigation params
-              navigation.navigate(routes.venterInternal, {
-                screen: routes.venterAddReflection,
-              });
-            }
-          }}
-          glassStyles={{
-            marginBottom: hp(2)
-          }}
-          titleStyle={{}}
-          disabled={false}
-          iconStyle={{}}
-        />
+        {/* Page heading */}
+        <View style={{ marginBottom: hp(2.5) }}>
+          <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(3.2), color: theme.white, marginBottom: hp(0.5) }}>
+            Start a session
+          </Text>
+          <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.8), color: 'rgba(255,255,255,0.6)' }}>
+            Connect with a listener by voice or chat.
+          </Text>
+        </View>
         {/* Start a Session — 3 states */}
         <View style={styles.ventSection}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: hp(1.5) }}>
-            <Text style={styles.sectionTitle}>Start a session</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(1.5), backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: hp(3), paddingHorizontal: wp(3), paddingVertical: hp(0.6) }}>
-              <View style={{ width: hp(0.9), height: hp(0.9), borderRadius: hp(0.5), backgroundColor: '#4ade80' }} />
-              <Text style={{ color: 'rgba(255,255,255,0.55)', fontSize: hp(1.4), fontFamily: fontFamilies.normal }}>24/7</Text>
-            </View>
+          {/* 24/7 badge */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(1.5), alignSelf: 'flex-end', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: hp(3), paddingHorizontal: wp(3), paddingVertical: hp(0.6), marginBottom: hp(1.5) }}>
+            <View style={{ width: hp(0.9), height: hp(0.9), borderRadius: hp(0.5), backgroundColor: '#4ade80' }} />
+            <Text style={{ color: 'rgba(255,255,255,0.55)', fontSize: hp(1.4), fontFamily: fontFamilies.normal }}>24/7</Text>
           </View>
 
           {/* SUBSCRIBER state */}
@@ -692,6 +676,20 @@ const handleChat = async () => {
                   </View>
                 </TouchableOpacity>
               </View>
+              {/* Try 5 minutes free banner */}
+              <TouchableOpacity
+                onPress={() => (navigation as any).navigate(routes.venterInternal, { screen: routes.venterWatchAds })}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: wp(3), backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: hp(2), padding: hp(1.8), marginTop: hp(1.5), borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.1)' }}
+              >
+                <View style={{ width: hp(5), height: hp(5), borderRadius: hp(1.5), backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: hp(2.2) }}>▶</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: 'rgba(255,255,255,0.95)', fontSize: hp(1.7), fontFamily: fontFamilies.semiBold }}>Try 5 minutes free</Text>
+                  <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: hp(1.4), fontFamily: fontFamilies.normal }}>Watch 3 ads to unlock</Text>
+                </View>
+                <Text style={{ color: 'rgba(255,255,255,0.3)', fontSize: hp(2) }}>›</Text>
+              </TouchableOpacity>
               {(walletBalance?.ad_minutes ?? 0) > 0 && (
                 <TouchableOpacity onPress={handleCall} style={{ marginTop: hp(1.5), flexDirection: 'row', alignItems: 'center', gap: wp(3), backgroundColor: 'rgba(76,175,80,0.1)', borderRadius: hp(2), padding: hp(1.5), borderWidth: 0.5, borderColor: 'rgba(76,175,80,0.25)' }}>
                   <Text style={{ fontSize: hp(2) }}>🎁</Text>
