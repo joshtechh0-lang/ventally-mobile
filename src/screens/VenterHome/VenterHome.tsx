@@ -675,15 +675,21 @@ const handleChat = async () => {
             /* PAYG state */
             <View>
               <View style={styles.ventButtons}>
-                <TouchableOpacity onPress={handleCall} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: hp(2), padding: hp(1.8), alignItems: 'center', borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.12)' }}>
-                  <Text style={{ fontSize: hp(2.4) }}>📞</Text>
-                  <Text style={{ color: 'rgba(255,255,255,0.95)', fontSize: hp(1.6), fontFamily: fontFamilies.semiBold, marginTop: hp(0.5) }}>Start voice</Text>
-                  <Text style={{ color: 'rgba(255,255,255,0.4)', fontSize: hp(1.3), fontFamily: fontFamilies.normal }}>$0.69/min</Text>
+                <TouchableOpacity onPress={handleCall} style={{ flex: 1, backgroundColor: '#B8F5D0', borderRadius: hp(2), paddingVertical: hp(2.2), paddingHorizontal: wp(3), flexDirection: 'row', alignItems: 'center', gap: wp(2) }}>
+                  <Image source={callIcon} style={{ width: hp(2.4), height: hp(2.4), tintColor: '#000', resizeMode: 'contain' }} />
+                  <View style={{ width: 1, height: hp(3.5), backgroundColor: 'rgba(0,0,0,0.15)' }} />
+                  <View>
+                    <Text style={{ color: '#000', fontSize: hp(1.8), fontFamily: fontFamilies.bold }}>Start voice</Text>
+                    <Text style={{ color: 'rgba(0,0,0,0.5)', fontSize: hp(1.3), fontFamily: fontFamilies.normal }}>$0.69/min</Text>
+                  </View>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={handleChat} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: hp(2), padding: hp(1.8), alignItems: 'center', borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.12)' }}>
-                  <Text style={{ fontSize: hp(2.4) }}>💬</Text>
-                  <Text style={{ color: 'rgba(255,255,255,0.95)', fontSize: hp(1.6), fontFamily: fontFamilies.semiBold, marginTop: hp(0.5) }}>Start chat</Text>
-                  <Text style={{ color: 'rgba(255,255,255,0.4)', fontSize: hp(1.3), fontFamily: fontFamilies.normal }}>$0.39/min</Text>
+                <TouchableOpacity onPress={handleChat} style={{ flex: 1, backgroundColor: '#B8F5D0', borderRadius: hp(2), paddingVertical: hp(2.2), paddingHorizontal: wp(3), flexDirection: 'row', alignItems: 'center', gap: wp(2) }}>
+                  <Image source={chatMessages} style={{ width: hp(2.4), height: hp(2.4), tintColor: '#000', resizeMode: 'contain' }} />
+                  <View style={{ width: 1, height: hp(3.5), backgroundColor: 'rgba(0,0,0,0.15)' }} />
+                  <View>
+                    <Text style={{ color: '#000', fontSize: hp(1.8), fontFamily: fontFamilies.bold }}>Start chat</Text>
+                    <Text style={{ color: 'rgba(0,0,0,0.5)', fontSize: hp(1.3), fontFamily: fontFamilies.normal }}>$0.39/min</Text>
+                  </View>
                 </TouchableOpacity>
               </View>
               {(walletBalance?.ad_minutes ?? 0) > 0 && (
