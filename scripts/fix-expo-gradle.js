@@ -55,16 +55,43 @@ if (fs.existsSync(emcBuildGradle)) {
 }
 
 // Stub out Compose source files in expo-modules-core that fail to compile
-// without the Compose dependency (which we removed to avoid version conflicts)
+// without the Compose dependency (which we removed to avoid version conflicts).
+// Stubs define the class signatures so ModuleDefinitionBuilder.kt can compile.
 const composeStubs = {
-  'node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ComposeViewProp.kt': `package expo.modules.kotlin.views
+  'node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ComposeProps.kt':
+`package expo.modules.kotlin.views
 // Stub: Compose removed to avoid kotlin-compose-compiler-plugin-embeddable version conflict
+abstract class ComposeProps
 `,
-  'node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ExpoComposeView.kt': `package expo.modules.kotlin.views
+  'node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ExpoComposeView.kt':
+`package expo.modules.kotlin.views
+import android.content.Context
+import expo.modules.kotlin.AppContext
 // Stub: Compose removed to avoid kotlin-compose-compiler-plugin-embeddable version conflict
+abstract class ExpoComposeView<T : ComposeProps>(
+  context: Context,
+  appContext: AppContext
+) : ExpoView(context, appContext) {
+  open val props: T? = null
+  override val shouldUseAndroidLayout = true
+}
 `,
-  'node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ComposeProps.kt': `package expo.modules.kotlin.views
+  'node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ComposeViewProp.kt':
+`package expo.modules.kotlin.views
+import android.view.View
+import com.facebook.react.bridge.Dynamic
+import expo.modules.kotlin.AppContext
+import expo.modules.kotlin.types.AnyType
+import kotlin.reflect.KProperty1
 // Stub: Compose removed to avoid kotlin-compose-compiler-plugin-embeddable version conflict
+class ComposeViewProp(
+  name: String,
+  anyType: AnyType,
+  val property: KProperty1<*, *>
+) : AnyViewProp(name, anyType) {
+  override fun set(prop: Dynamic, onView: View, appContext: AppContext?) { }
+  override val isNullable: Boolean = anyType.kType.isMarkedNullable
+}
 `,
 };
 for (const [filePath, stub] of Object.entries(composeStubs)) {
