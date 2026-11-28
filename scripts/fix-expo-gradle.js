@@ -54,6 +54,26 @@ if (fs.existsSync(emcBuildGradle)) {
   }
 }
 
+// Stub out Compose source files in expo-modules-core that fail to compile
+// without the Compose dependency (which we removed to avoid version conflicts)
+const composeStubs = {
+  'node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ComposeViewProp.kt': `package expo.modules.kotlin.views
+// Stub: Compose removed to avoid kotlin-compose-compiler-plugin-embeddable version conflict
+`,
+  'node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ExpoComposeView.kt': `package expo.modules.kotlin.views
+// Stub: Compose removed to avoid kotlin-compose-compiler-plugin-embeddable version conflict
+`,
+  'node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ComposeProps.kt': `package expo.modules.kotlin.views
+// Stub: Compose removed to avoid kotlin-compose-compiler-plugin-embeddable version conflict
+`,
+};
+for (const [filePath, stub] of Object.entries(composeStubs)) {
+  if (fs.existsSync(filePath)) {
+    fs.writeFileSync(filePath, stub);
+    console.log('Stubbed:', filePath);
+  }
+}
+
 try {
   const { execSync } = require('child_process');
   const scriptPath = path.join(__dirname, 'patch-expo-headers.py');
