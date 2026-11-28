@@ -11,10 +11,16 @@ buildscript {
         google()
         mavenCentral()
     }
+    configurations.all {
+        resolutionStrategy {
+            force "org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0"
+            force "org.jetbrains.kotlin:kotlin-gradle-plugin-api:2.1.0"
+            force "org.jetbrains.kotlin:kotlin-stdlib:2.1.0"
+        }
+    }
     dependencies {
         classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0")
         classpath("com.google.gms:google-services:4.4.3")
     }
 }
@@ -26,7 +32,6 @@ allprojects {
         resolutionStrategy.eachDependency { DependencyResolveDetails details ->
             if (details.requested.group == 'org.jetbrains.kotlin' &&
                 details.requested.name == 'kotlin-compose-compiler-plugin-embeddable') {
-                // expo-modules-core requests 1.9.25 which doesn't exist; use 2.1.0 which does
                 details.useVersion '2.1.0'
             }
         }
