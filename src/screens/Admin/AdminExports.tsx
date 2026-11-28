@@ -20,7 +20,7 @@ import { AdminIntegrationItem } from '../../types/apiPayloadsTypes';
 import { Loader } from '../../components/Loader';
 import { toastError, toastSuccess } from '../../utils/toast';
 import WebView from 'react-native-webview';
-import RNFS from 'react-native-fs';
+const getRNFS = () => require('react-native-fs').default;
 import { BASE_URL, getAccessToken } from '../../api/apiInstance';
 
 // ── pdf.js HTML shell ──────────────────────────────────────────────────────────
@@ -210,9 +210,9 @@ const AdminExports = () => {
             if (searchQuery) url += `&search=${encodeURIComponent(searchQuery)}`;
             if (queryUser) url += `&userId=${queryUser}`;
 
-            const filePath = `${RNFS.CachesDirectoryPath}/export_${Date.now()}.pdf`;
+            const filePath = `${getRNFS().CachesDirectoryPath}/export_${Date.now()}.pdf`;
 
-            const result = await RNFS.downloadFile({
+            const result = await getRNFS().downloadFile({
                 fromUrl: url,
                 toFile: filePath,
                 headers: {
@@ -225,10 +225,10 @@ const AdminExports = () => {
                 throw new Error(`Server returned ${result.statusCode}`);
             }
 
-            const base64 = await RNFS.readFile(filePath, 'base64');
+            const base64 = await getRNFS().readFile(filePath, 'base64');
 
             // Clean up temp file (fire-and-forget)
-            RNFS.unlink(filePath).catch(() => { });
+            getRNFS().unlink(filePath).catch(() => { });
 
             setPdfBase64(base64);
             setPdfModalVisible(true);
