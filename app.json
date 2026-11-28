@@ -21,6 +21,9 @@
           "androidAppId": "ca-app-pub-2329497752967659~1179710445"
         }
       ]
-    ]
+    ],
+    "android": {
+      "package": "com.ventally"
+    }
   }
 }
