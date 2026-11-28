@@ -28,7 +28,7 @@ class MainApplication : Application(), ReactApplication {
 
   override fun onCreate() {
     super.onCreate()
-    SoLoader.init(this, OpenSourceMergedSoMapping())
+    SoLoader.init(this, OpenSourceMergedSoMapping)
     ApplicationLifecycleDispatcher.onApplicationCreate(this)
   }
 
