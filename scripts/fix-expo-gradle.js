@@ -26,25 +26,25 @@ for (const file of files) {
   }
 }
 
-// Fix expo-modules-core buildscript: kotlinVersion in buildscript scope resolves to 1.9.25
-// (from react-native-gradle-plugin classpath), not root project's 2.1.0. Hardcode to 2.1.0.
+// Fix expo-modules-core: remove the kotlin compose plugin entirely.
+// The compose plugin (applied when KOTLIN_MAJOR_VERSION >= 2) tries to resolve
+// kotlin-compose-compiler-plugin-embeddable at 1.9.25 (from rn-gradle-plugin classpath),
+// which doesn't exist on Maven. We don't use Jetpack Compose, so remove it.
 const emcBuildGradle = 'node_modules/expo-modules-core/android/build.gradle';
 if (fs.existsSync(emcBuildGradle)) {
   let emc = fs.readFileSync(emcBuildGradle, 'utf8');
   const emcOriginal = emc;
-  emc = emc.replace(
-    /ext\.KOTLIN_MAJOR_VERSION = kotlinVersion\.split\("\\\\."\.\[0\]\.toInteger\(\)/,
-    'ext.KOTLIN_MAJOR_VERSION = 2 // hardcoded: buildscript scope lacks root ext.kotlinVersion'
-  );
-  emc = emc.replace(
-    /classpath\("org\.jetbrains\.kotlin\.plugin\.compose:org\.jetbrains\.kotlin\.plugin\.compose\.gradle\.plugin:\$\{kotlinVersion\}"\)/,
-    'classpath("org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:2.1.0")'
-  );
+  // Remove the entire buildscript block that loads the compose plugin
+  emc = emc.replace(/^buildscript \{[\s\S]*?^\}\n/m, '');
+  // Remove the apply plugin line for compose
+  emc = emc.replace(/^if \(KOTLIN_MAJOR_VERSION >= 2\) \{\n  apply plugin: 'org\.jetbrains\.kotlin\.plugin\.compose'\n\}\n/m, '');
+  // Also remove the KOTLIN_MAJOR_VERSION references that are now undefined
+  emc = emc.replace(/^  if \(KOTLIN_MAJOR_VERSION < 2\) \{[\s\S]*?^  \}\n/m, '');
   if (emc !== emcOriginal) {
     fs.writeFileSync(emcBuildGradle, emc);
-    console.log('Patched: expo-modules-core buildscript (compose plugin version)');
+    console.log('Patched: expo-modules-core (removed compose plugin to avoid version conflict)');
   } else {
-    console.log('No change: expo-modules-core buildscript (already patched or pattern changed)');
+    console.log('No change: expo-modules-core (already patched or pattern changed)');
   }
 }
 
