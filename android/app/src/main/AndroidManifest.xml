@@ -73,7 +73,8 @@
         android:enabled="true"
         android:exported="false"
         android:foregroundServiceType="microphone"
-        android:stopWithTask="false" />
+        android:stopWithTask="false"
+        tools:replace="android:foregroundServiceType" />
 
     </application>
 </manifest>
