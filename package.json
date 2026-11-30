@@ -46,7 +46,7 @@
     "react-native-fs": "^2.20.0",
     "react-native-gesture-handler": "~2.20.2",
     "react-native-gifted-charts": "^1.4.70",
-    "react-native-google-mobile-ads": "^17.4.0",
+    "react-native-google-mobile-ads": "^14.11.0",
     "react-native-iap": "^12.15.0",
     "react-native-image-crop-picker": "^0.51.1",
     "react-native-image-picker": "^8.2.1",
