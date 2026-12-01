@@ -678,7 +678,7 @@ const handleChat = async () => {
               </View>
               {/* Try 5 minutes free banner */}
               <TouchableOpacity
-                onPress={() => (navigation as any).navigate(routes.venterInternal, { screen: routes.venterWatchAds })}
+                onPress={() => (navigation as any).navigate(routes.venterAddFunds)}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: wp(3), backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: hp(2), padding: hp(1.8), marginTop: hp(1.5), borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.1)' }}
               >
                 <View style={{ width: hp(5), height: hp(5), borderRadius: hp(1.5), backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' }}>
@@ -705,7 +705,7 @@ const handleChat = async () => {
             <View>
               {/* Try for free banner */}
               <TouchableOpacity
-                onPress={() => (navigation as any).navigate(routes.venterInternal, { screen: routes.venterWatchAds })}
+                onPress={() => (navigation as any).navigate(routes.venterAddFunds)}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: wp(3), backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: hp(2), padding: hp(1.8), marginBottom: hp(1.5), borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.1)' }}
               >
                 <View style={{ width: hp(5), height: hp(5), borderRadius: hp(1.5), backgroundColor: 'rgba(167,139,250,0.2)', alignItems: 'center', justifyContent: 'center' }}>
