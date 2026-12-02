@@ -15,6 +15,8 @@ import Input from '../../components/Input';
 import PasswordInput from '../../components/PasswordInput';
 import Button from '../../components/Button';
 import { chatIcon, fingerprintIcon } from '../../assets/icons';
+import googleIcon from '../../assets/icons/google.png';
+import appleLoginIcon from '../../assets/icons/appleLogin.png';
 import apiInstance, { ApiResponse, setTokens } from '../../api/apiInstance';
 import { getKeyboardAwareScrollViewProps } from '../../utils/keyboard';
 import { toastError, toastSuccess } from '../../utils/toast';
@@ -180,7 +182,7 @@ const LogIn = () => {
 
   const s = StyleSheet.create({
     scrollContent: { flexGrow: 1, paddingVertical: hp(6) },
-    center: { width: '100%', alignItems: 'center', paddingHorizontal: wp(1) },
+    center: { width: '100%', alignItems: 'center', paddingHorizontal: wp(0) },
     iconContainer: { padding: hp(.8), borderRadius: hp(2), overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', marginBottom: hp(1), marginTop: hp(2) },
     appIcon: { height: hp(5), width: hp(5), borderRadius: hp(1.25), resizeMode: 'contain' },
     title: { fontFamily: fontFamilies.bold, fontSize: hp(2.6), color: theme.white, marginBottom: hp(2.5) },
@@ -191,7 +193,7 @@ const LogIn = () => {
     dividerText: { fontFamily: fontFamilies.normal, fontSize: hp(1.4), color: 'rgba(255,255,255,0.4)', marginHorizontal: wp(3) },
     socialBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.25)', borderRadius: hp(999), paddingVertical: hp(1.7), marginBottom: hp(1.2), width: '100%' },
     socialBtnText: { fontFamily: fontFamilies.semiBold, fontSize: hp(1.75), color: theme.white },
-    bottomLink: { flexDirection: 'row', alignItems: 'center', marginTop: hp(2) },
+    bottomLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: hp(2) },
     bottomText: { fontFamily: fontFamilies.normal, fontSize: hp(1.5), color: 'rgba(255,255,255,0.6)' },
     bottomLinkText: { fontFamily: fontFamilies.semiBold, fontSize: hp(1.5), color: theme.white, textDecorationLine: 'underline' },
   });
@@ -209,7 +211,7 @@ const LogIn = () => {
 
           <Text style={s.title}>Log In</Text>
 
-          <View style={{ width: '100%', backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: hp(2.5), padding: hp(2.5), marginTop: hp(1) }}>
+          <View style={{ width: '100%', backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: hp(2.5), padding: hp(3), marginTop: hp(1) }}>
           {/* Email */}
           <Input
             containerStyle={s.input}
@@ -257,11 +259,11 @@ const LogIn = () => {
 
           {/* Social buttons */}
           <TouchableOpacity style={s.socialBtn} onPress={handleGoogleLogin} activeOpacity={0.8}>
-            <Text style={s.socialBtnText}>  G  Continue with Google</Text>
+            <Image source={googleIcon} style={{ width: hp(2.4), height: hp(2.4), resizeMode: 'contain', marginRight: wp(2) }} /><Text style={s.socialBtnText}>Continue with Google</Text>
           </TouchableOpacity>
           {Platform.OS === 'ios' && (
             <TouchableOpacity style={s.socialBtn} onPress={handleAppleLogin} activeOpacity={0.8}>
-              <Text style={s.socialBtnText}>  Continue with Apple</Text>
+              <Image source={appleLoginIcon} style={{ width: hp(2.4), height: hp(2.4), resizeMode: 'contain', marginRight: wp(2), tintColor: '#fff' }} /><Text style={s.socialBtnText}>Continue with Apple</Text>
             </TouchableOpacity>
           )}
 
