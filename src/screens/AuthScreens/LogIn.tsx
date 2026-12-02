@@ -209,6 +209,7 @@ const LogIn = () => {
 
           <Text style={s.title}>Log In</Text>
 
+          <View style={{ width: '100%', backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: hp(2.5), padding: hp(2.5), marginTop: hp(1) }}>
           {/* Email */}
           <Input
             containerStyle={s.input}
@@ -280,6 +281,7 @@ const LogIn = () => {
             <TouchableOpacity onPress={handleSignUp}>
               <Text style={s.bottomLinkText}>Sign Up</Text>
             </TouchableOpacity>
+          </View>
           </View>
         </View>
       </KeyboardAwareScrollView>

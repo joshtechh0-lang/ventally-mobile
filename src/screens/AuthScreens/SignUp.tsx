@@ -253,7 +253,7 @@ const SignUp = ({ route }: any) => {
           <Text style={s.subtitle}>Get or give one-on-one peer support by chat or voice.</Text>
 
           {/* Role selection */}
-          <View style={{ width: '100%', paddingHorizontal: wp(5) }}>
+          <View style={{ width: '100%', backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: hp(2.5), padding: hp(2), marginBottom: hp(1) }}>
             <Text style={{ fontFamily: fontFamilies.semiBold, fontSize: hp(1.7), color: theme.white, marginBottom: hp(1.2) }}>Choose your role</Text>
             <TouchableOpacity style={[s.roleBtn, selectedUsage === 'venter' && s.roleBtnSelected]} onPress={() => { setSelectedUsage('venter'); setUsageError(''); }} activeOpacity={0.8}>
               <View style={s.roleLeft}>
@@ -290,14 +290,16 @@ const SignUp = ({ route }: any) => {
               style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.25)', borderRadius: hp(999), paddingVertical: hp(1.7), marginBottom: hp(1.2) }}
               onPress={handleGoogleLogin} activeOpacity={0.8}
             >
-              <Text style={{ fontFamily: fontFamilies.semiBold, fontSize: hp(1.75), color: theme.white, marginLeft: wp(2) }}>  G  Continue with Google</Text>
+              <Image source={googleIcon} style={{ width: hp(2.4), height: hp(2.4), resizeMode: 'contain', marginRight: wp(2) }} />
+              <Text style={{ fontFamily: fontFamilies.semiBold, fontSize: hp(1.75), color: theme.white }}>Continue with Google</Text>
             </TouchableOpacity>
             {Platform.OS === 'ios' && (
               <TouchableOpacity
                 style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.25)', borderRadius: hp(999), paddingVertical: hp(1.7), marginBottom: hp(1.2) }}
                 onPress={handleAppleLogin} activeOpacity={0.8}
               >
-                <Text style={{ fontFamily: fontFamilies.semiBold, fontSize: hp(1.75), color: theme.white }}>  Continue with Apple</Text>
+                <Image source={appleIcon} style={{ width: hp(2.4), height: hp(2.4), resizeMode: 'contain', marginRight: wp(2), tintColor: '#fff' }} />
+                <Text style={{ fontFamily: fontFamilies.semiBold, fontSize: hp(1.75), color: theme.white }}>Continue with Apple</Text>
               </TouchableOpacity>
             )}
           </View>
