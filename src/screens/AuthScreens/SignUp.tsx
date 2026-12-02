@@ -336,6 +336,16 @@ const SignUp = ({ route }: any) => {
             />
 
             {/* Referral code toggle */}
+
+            <TouchableOpacity
+              onPress={handleCreateAccount}
+              disabled={loading}
+              activeOpacity={0.85}
+              style={{ width: '100%', backgroundColor: '#7B2FBE', borderRadius: hp(999), paddingVertical: hp(1.9), alignItems: 'center', marginTop: hp(1.5), marginBottom: hp(1.5), opacity: loading ? 0.6 : 1 }}
+            >
+              <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(1.9), color: '#fff' }}>Create Account</Text>
+            </TouchableOpacity>
+
             {!showReferral && !referralCode ? (
               <TouchableOpacity onPress={() => setShowReferral(true)}>
                 <Text style={s.referralLink}>Have a referral code? Add it</Text>
@@ -352,14 +362,6 @@ const SignUp = ({ route }: any) => {
                 editable={!loading}
               />
             )}
-
-            <Button
-              title="Create Account"
-              disabled={loading}
-              onPress={handleCreateAccount}
-              glassStyles={{ width: '100%', marginTop: hp(1.5), marginBottom: hp(1) }}
-              leftIcon={undefined} iconStyle={{}} titleStyle={{}} buttonStyle={{}} borderedGlassButton={false}
-            />
 
             <View style={s.bottomLink}>
               <Text style={s.bottomText}>Already have an account? </Text>

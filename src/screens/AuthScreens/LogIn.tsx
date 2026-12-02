@@ -238,13 +238,14 @@ const LogIn = () => {
           </TouchableOpacity>
 
           {/* Log In button */}
-          <Button
-            title="Log In"
-            disabled={loading}
+          <TouchableOpacity
             onPress={handleLogIn}
-            glassStyles={{ width: '100%', marginBottom: hp(0.5) }}
-            leftIcon={undefined} iconStyle={{}} titleStyle={{}} buttonStyle={{}} borderedGlassButton={false}
-          />
+            disabled={loading}
+            activeOpacity={0.85}
+            style={{ width: '100%', backgroundColor: '#7B2FBE', borderRadius: hp(999), paddingVertical: hp(1.9), alignItems: 'center', marginBottom: hp(1.5), opacity: loading ? 0.6 : 1 }}
+          >
+            <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(1.9), color: '#fff' }}>Log In</Text>
+          </TouchableOpacity>
 
           {/* Divider */}
           <View style={s.dividerRow}>
