@@ -180,7 +180,7 @@ const LogIn = () => {
 
   const s = StyleSheet.create({
     scrollContent: { flexGrow: 1, paddingVertical: hp(6) },
-    center: { width: '100%', alignItems: 'center', paddingHorizontal: wp(3) },
+    center: { width: '100%', alignItems: 'center', paddingHorizontal: wp(1) },
     iconContainer: { padding: hp(.8), borderRadius: hp(2), overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', marginBottom: hp(1), marginTop: hp(2) },
     appIcon: { height: hp(5), width: hp(5), borderRadius: hp(1.25), resizeMode: 'contain' },
     title: { fontFamily: fontFamilies.bold, fontSize: hp(2.6), color: theme.white, marginBottom: hp(2.5) },
