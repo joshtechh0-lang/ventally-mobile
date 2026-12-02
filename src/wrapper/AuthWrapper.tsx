@@ -20,7 +20,6 @@ const AuthWrapper = ({ children }: { children: React.ReactNode }) => {
     safeArea: {
       flex: 1,
       justifyContent: 'center',
-      alignItems: 'center',
     },
     overlay: {
       position: 'absolute',
