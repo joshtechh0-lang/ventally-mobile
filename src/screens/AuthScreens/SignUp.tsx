@@ -285,7 +285,7 @@ const SignUp = ({ route }: any) => {
           </View>
 
           {/* Social buttons */}
-          <View style={{ width: '100%', paddingHorizontal: wp(5), marginTop: hp(1.5) }}>
+          <View style={{ width: '100%', marginTop: hp(1.5) }}>
             <TouchableOpacity
               style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.25)', borderRadius: hp(999), paddingVertical: hp(1.7), marginBottom: hp(1.2) }}
               onPress={handleGoogleLogin} activeOpacity={0.8}
@@ -305,14 +305,14 @@ const SignUp = ({ route }: any) => {
           </View>
 
           {/* Divider */}
-          <View style={[s.dividerRow, { paddingHorizontal: wp(5) }]}>
+          <View style={[s.dividerRow]}>
             <View style={s.dividerLine} />
             <Text style={s.dividerText}>or sign up with email</Text>
             <View style={s.dividerLine} />
           </View>
 
           {/* Email/Password fields */}
-          <View style={{ width: '100%', paddingHorizontal: wp(5) }}>
+          <View style={{ width: '100%' }}>
             <Input
               containerStyle={{ width: '100%', marginBottom: hp(1.5) }}
               title="Email"
