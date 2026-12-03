@@ -136,17 +136,19 @@ const Splash = () => {
 
   return (
     <AuthWrapper>
-      <View style={{
-        padding: hp(1.6), borderRadius: hp(3), overflow: 'hidden', backgroundColor: 'rgba(255,255,255 , 0.05)',
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.2)',
-      }}>
-        <Image
-          source={chatIcon}
-          style={{ height: hp(13), width: hp(13), borderRadius: 10 }}
-        />
+      <View style={{ alignItems: 'center' }}>
+        <View style={{
+          padding: hp(1.6), borderRadius: hp(3), overflow: 'hidden', backgroundColor: 'rgba(255,255,255 , 0.05)',
+          borderWidth: 1,
+          borderColor: 'rgba(255,255,255,0.2)',
+        }}>
+          <Image
+            source={chatIcon}
+            style={{ height: hp(13), width: hp(13), borderRadius: 10 }}
+          />
+        </View>
+        <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(3), color: theme.white }}>{t('OnBoarding.appName')}</Text>
       </View>
-      <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(3), color: theme.white }}>{t('OnBoarding.appName')}</Text>
     </AuthWrapper>
   )
 }
