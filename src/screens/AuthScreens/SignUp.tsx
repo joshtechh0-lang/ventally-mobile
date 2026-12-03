@@ -21,7 +21,6 @@ import { toastError, toastSuccess } from '../../utils/toast';
 import { routes } from '../../navigation/routes';
 import { getKeyboardAwareScrollViewProps } from '../../utils/keyboard';
 import { Loader } from '../../components/Loader';
-import appleAuth from "@invertase/react-native-apple-authentication";
 import { jwtDecode } from 'jwt-decode';
 import {
   GoogleSignin,
@@ -30,6 +29,10 @@ import {
 import { useListenerNavigation } from '../../hooks/useListenerNavigation';
 import { useVenterNavigation } from '../../hooks/useVenterNavigation';
 import { useAbandonedSignup } from '../../hooks/useAbandonedSignup';
+
+const appleAuth = Platform.OS === 'ios'
+  ? require('@invertase/react-native-apple-authentication').default
+  : null;
 
 const SignUp = ({ route }: any) => {
   const navigation = useNavigation();
@@ -167,7 +170,8 @@ const SignUp = ({ route }: any) => {
     finally { setLoading(false); }
   };
 
-  const handleAppleLogin = async () => {
+  const handleAppleLogin = async () =>
+if (!appleAuth) return;
     const appleAuthRequestResponse = await appleAuth.performRequest({
       requestedOperation: appleAuth.Operation.LOGIN,
       requestedScopes: [appleAuth.Scope.FULL_NAME, appleAuth.Scope.EMAIL],
