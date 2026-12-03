@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, StyleSheet, ViewStyle, Platform } from 'react-native';
-import { BlurView } from '@react-native-community/blur';
+const BlurView = Platform.OS === 'ios'
+  ? require('@react-native-community/blur').BlurView
+  : View;
 import LinearGradient from 'react-native-linear-gradient';
 import { hp, wp } from '../utils/size';
 
