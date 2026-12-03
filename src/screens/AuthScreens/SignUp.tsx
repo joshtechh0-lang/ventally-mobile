@@ -170,9 +170,9 @@ const SignUp = ({ route }: any) => {
     finally { setLoading(false); }
   };
 
-  const handleAppleLogin = async () =>
-if (!appleAuth) return;
-    const appleAuthRequestResponse = await appleAuth.performRequest({
+  const handleAppleLogin = async () => {
+  if (!appleAuth) return;
+  const appleAuthRequestResponse = await appleAuth.performRequest({
       requestedOperation: appleAuth.Operation.LOGIN,
       requestedScopes: [appleAuth.Scope.FULL_NAME, appleAuth.Scope.EMAIL],
     });
