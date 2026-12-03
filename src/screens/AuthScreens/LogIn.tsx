@@ -22,7 +22,9 @@ import { getKeyboardAwareScrollViewProps } from '../../utils/keyboard';
 import { toastError, toastSuccess } from '../../utils/toast';
 import { routes } from '../../navigation/routes';
 import { Loader } from '../../components/Loader';
-import appleAuth from "@invertase/react-native-apple-authentication";
+const appleAuth = Platform.OS === 'ios'
+  ? require('@invertase/react-native-apple-authentication').default
+  : null;
 import { jwtDecode } from 'jwt-decode';
 import {
   GoogleSignin,
@@ -143,7 +145,8 @@ const LogIn = () => {
   };
 
   const handleAppleLogin = async () => {
-    const appleAuthRequestResponse = await appleAuth.performRequest({
+  if (!appleAuth) return; // Not available on Android
+  const appleAuthRequestResponse = await appleAuth.performRequest({
       requestedOperation: appleAuth.Operation.LOGIN,
       requestedScopes: [appleAuth.Scope.FULL_NAME, appleAuth.Scope.EMAIL],
     });
