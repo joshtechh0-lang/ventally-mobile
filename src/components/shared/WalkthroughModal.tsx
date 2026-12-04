@@ -69,7 +69,7 @@ const WalkthroughModal: React.FC<WalkthroughModalProps> = ({ visible, steps, onD
       marginBottom: hp(2),
     },
     stepCounter: {
-      color: theme.secondary + 'CC',
+      color: 'rgba(167,139,250,0.85)',
       fontSize: hp(1.3),
       fontFamily: fontFamilies.semiBold,
       letterSpacing: 1.5,
@@ -108,13 +108,13 @@ const WalkthroughModal: React.FC<WalkthroughModalProps> = ({ visible, steps, onD
       paddingVertical: hp(1.8),
       borderRadius: hp(1.5),
       alignItems: 'center',
-      backgroundColor: theme.primary + '40',
+      backgroundColor: '#B8F5D0',
       borderWidth: 0.5,
-      borderColor: theme.primary + '80',
+      borderColor: '#B8F5D0',
       marginBottom: hp(1.5),
     },
     nextText: {
-      color: theme.white,
+      color: '#000',
       fontSize: hp(1.9),
       fontFamily: fontFamilies.semiBold,
     },
@@ -133,7 +133,7 @@ const WalkthroughModal: React.FC<WalkthroughModalProps> = ({ visible, steps, onD
       <View style={styles.overlay}>
         <GlassWrapper
           bordered
-          glassStyles={{ backgroundColor: 'rgba(0,10,30,0.90)' }}
+          glassStyles={{ backgroundColor: 'rgba(10,15,35,0.95)' }}
           style={styles.card}
         >
           <Text style={styles.emoji}>{step.emoji}</Text>
@@ -152,7 +152,7 @@ const WalkthroughModal: React.FC<WalkthroughModalProps> = ({ visible, steps, onD
                   styles.dot,
                   {
                     backgroundColor:
-                      i === index ? theme.secondary : 'rgba(255,255,255,0.2)',
+                      i === index ? 'rgba(167,139,250,1)' : 'rgba(255,255,255,0.2)',
                     width: i === index ? hp(2) : hp(0.8),
                   },
                 ]}
