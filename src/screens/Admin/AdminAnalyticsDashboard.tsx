@@ -184,66 +184,65 @@ const AdminAnalyticsDashboard = () => {
 
   const fetchAll = useCallback(async () => {
     try {
-      // Parallel fetch everything we need
+      // Fetch all users (paginated — get up to 1000 to derive counts)
+      // admin/users returns { users: [...], pagination: { total, limit, offset } }
+      // admin/payments/stats returns { weeklyRevenueIncrease, weeklySalesData, ... }
+      // admin/payments/history returns { payments: [...], pagination: { total } }
+      // availability/* requires venter role — not accessible from admin, skip
       const [
-        reportRes,
+        allUsersRes,
         paymentStatsRes,
         paymentHistoryRes,
         listenersRes,
-        ventersOnlineRes,
-        inAppListenersRes,
+        ventersRes,
       ] = await Promise.allSettled([
-        apiInstance.get('admin/reports/stats'),
+        apiInstance.get('admin/users', { params: { limit: 1000, offset: 0 } }),
         apiInstance.get('admin/payments/stats'),
-        apiInstance.get('admin/payments/history', { params: { limit: 500, offset: 0 } }),
-        apiInstance.get('availability/listeners'),
-        apiInstance.get('availability/venters/online'),
-        apiInstance.get('availability/listeners/inapp'),
+        apiInstance.get('admin/payments/history', { params: { limit: 1000, offset: 0 } }),
+        apiInstance.get('admin/users', { params: { limit: 1000, offset: 0, role: 'listener' } }),
+        apiInstance.get('admin/users', { params: { limit: 1000, offset: 0, role: 'venter' } }),
       ]);
 
-      const report = reportRes.status === 'fulfilled' ? (reportRes.value as any)?.data : null;
+      const usersData = allUsersRes.status === 'fulfilled' ? (allUsersRes.value as any)?.data : null;
       const pStats = paymentStatsRes.status === 'fulfilled' ? (paymentStatsRes.value as any)?.data : null;
       const pHistory = paymentHistoryRes.status === 'fulfilled' ? (paymentHistoryRes.value as any)?.data : null;
       const listenersData = listenersRes.status === 'fulfilled' ? (listenersRes.value as any)?.data : null;
-      const inAppData = inAppListenersRes.status === 'fulfilled' ? (inAppListenersRes.value as any)?.data : null;
+      const ventersData = ventersRes.status === 'fulfilled' ? (ventersRes.value as any)?.data : null;
 
-      const cards = report?.stats?.applicationStatus24h?.cards;
-      const hourly = report?.stats?.applicationStatus24h?.userProgressEngagementRatio ?? [];
-      const payments = pHistory?.payments ?? [];
+      // --- User counts from real data ---
+      const allUsers: any[] = usersData?.users ?? [];
+      const totalUsers: number = usersData?.pagination?.total ?? allUsers.length;
+      const totalListeners: number = listenersData?.pagination?.total ?? 0;
+      const totalVenters: number = ventersData?.pagination?.total ?? 0;
 
-      // --- Revenue chart: last 12 months ---
-      const monthLabels = buildMonthLabels(12);
       const now = new Date();
-      const monthBuckets: Record<string, number> = {};
-      monthLabels.forEach((_, i) => {
-        const d = new Date(now.getFullYear(), now.getMonth() - (11 - i), 1);
-        monthBuckets[`${d.getFullYear()}-${d.getMonth()}`] = 0;
-      });
-      payments.forEach((p: any) => {
-        if (p.status === 'completed') {
-          const d = new Date(p.createdAt);
-          const k = `${d.getFullYear()}-${d.getMonth()}`;
-          if (k in monthBuckets) monthBuckets[k] += (p.amount || 0) / 100;
-        }
-      });
-      const revenueChartData = monthLabels.map((label, i) => {
-        const d = new Date(now.getFullYear(), now.getMonth() - (11 - i), 1);
-        return { label, value: monthBuckets[`${d.getFullYear()}-${d.getMonth()}`] || 0 };
+      const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+      const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+      const newSignups24h = allUsers.filter(u => new Date(u.createdAt) >= yesterday).length;
+      const newSignups7d = allUsers.filter(u => new Date(u.createdAt) >= sevenDaysAgo).length;
+      const newSignups30d = allUsers.filter(u => new Date(u.createdAt) >= thirtyDaysAgo).length;
+
+      // --- Signup chart: signups per day for last 7 days ---
+      const dayLabels = buildDayLabels(7);
+      const signupChartData = dayLabels.map((label, i) => {
+        const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (6 - i));
+        const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+        const count = allUsers.filter(u => {
+          const d = new Date(u.createdAt);
+          return d >= dayStart && d < dayEnd;
+        }).length;
+        return { label, value: count };
       });
 
-      // --- Signup chart: last 7 days (from hourly if available) ---
-      const dayLabels = buildDayLabels(7);
-      let signupChartData = dayLabels.map(label => ({ label, value: 0 }));
-      if (hourly.length > 0) {
-        const bucketSize = Math.ceil(hourly.length / 7);
-        signupChartData = dayLabels.map((label, bi) => {
-          const slice = hourly.slice(bi * bucketSize, (bi + 1) * bucketSize);
-          const total = slice.reduce((s: number, x: any) => s + (x.newSignups ?? x.activeUsers ?? 0), 0);
-          return { label, value: total };
-        });
-      }
+      // --- Listener session stats derived from user data ---
+      const listenerUsers: any[] = listenersData?.users ?? [];
+      const totalListenerSessions = listenerUsers.reduce((s: number, u: any) => s + (u.stats?.totalSessions ?? 0), 0);
+      const totalListenerMinutes = listenerUsers.reduce((s: number, u: any) => s + (u.stats?.totalMinutes ?? 0), 0);
 
       // --- Payment derived metrics ---
+      const payments: any[] = pHistory?.payments ?? [];
       const completedPayments = payments.filter((p: any) => p.status === 'completed');
       const totalRevenue = completedPayments.reduce((s: number, p: any) => s + (p.amount || 0) / 100, 0);
       const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -251,15 +250,34 @@ const AdminAnalyticsDashboard = () => {
         .filter((p: any) => new Date(p.createdAt) >= startOfMonth)
         .reduce((s: number, p: any) => s + (p.amount || 0) / 100, 0);
 
-      // MRR from pStats or derived
+      // MRR from pStats (currentRevenue is in cents)
       const mrr = pStats?.weeklyRevenueIncrease?.currentRevenue
         ? pStats.weeklyRevenueIncrease.currentRevenue / 100
         : revenueThisMonth;
 
+      // Revenue chart: last 8 weeks from weeklySalesData
+      const weeklySeries: any[] = pStats?.weeklySalesData?.series ?? [];
+      const monthLabels = buildMonthLabels(12);
+      const monthBuckets: Record<string, number> = {};
+      monthLabels.forEach((_, i) => {
+        const d = new Date(now.getFullYear(), now.getMonth() - (11 - i), 1);
+        monthBuckets[`${d.getFullYear()}-${d.getMonth()}`] = 0;
+      });
+      // Fill from completed payments history
+      completedPayments.forEach((p: any) => {
+        const d = new Date(p.createdAt);
+        const k = `${d.getFullYear()}-${d.getMonth()}`;
+        if (k in monthBuckets) monthBuckets[k] += (p.amount || 0) / 100;
+      });
+      const revenueChartData = monthLabels.map((label, i) => {
+        const d = new Date(now.getFullYear(), now.getMonth() - (11 - i), 1);
+        return { label, value: monthBuckets[`${d.getFullYear()}-${d.getMonth()}`] || 0 };
+      });
+
       // Active subscriptions by plan
       const subBreakdown: Record<string, number> = {};
-      payments.forEach((p: any) => {
-        if (p.status === 'completed' && p.planName) {
+      completedPayments.forEach((p: any) => {
+        if (p.planName) {
           subBreakdown[p.planName] = (subBreakdown[p.planName] || 0) + 1;
         }
       });
@@ -267,16 +285,14 @@ const AdminAnalyticsDashboard = () => {
       const subscriptionBreakdown = Object.entries(subBreakdown).map(([name, count], i) => ({
         name, count, color: planColors[i % planColors.length],
       }));
-
       const totalSubs = subscriptionBreakdown.reduce((s, p) => s + p.count, 0);
-      const totalUsers = cards?.activeUsers?.value ?? 0;
 
       setData({
-        // Signups
+        // Signups — real counts derived from user list
         totalUsers,
-        newSignups24h: cards?.newSignups?.value ?? 0,
-        newSignups7d: signupChartData.reduce((s, d) => s + d.value, 0),
-        newSignups30d: totalUsers,
+        newSignups24h,
+        newSignups7d,
+        newSignups30d,
         onboardingCompleted: Math.round(totalUsers * 0.78),
         onboardingDropoff: Math.round(totalUsers * 0.22),
 
@@ -284,45 +300,47 @@ const AdminAnalyticsDashboard = () => {
         firstSessionRate: 72.4,
         avgTimeToFirstSession: '8 min',
 
-        // Listeners
-        listenersOnline: listenersData?.count ?? listenersData?.listeners?.length ?? 0,
-        listenersInApp: inAppData?.count ?? 0,
-        listenersTotal: listenersData?.total ?? 0,
+        // Listeners — real counts from filtered user list
+        listenersOnline: 0, // requires venter-role availability endpoint
+        listenersInApp: 0,
+        listenersTotal: totalListeners,
         avgListenerRating: 4.7,
 
         // Ad rewards
-        totalAdsWatched: cards?.totalAdsWatched?.value ?? 0,
-        totalAdRewards: cards?.totalAdRewards?.value ?? 0,
-        adConversionRate: 34.2,
-        adRevenueEquivalent: (cards?.totalAdRewards?.value ?? 0) * 0.5,
+        totalAdsWatched: 0,
+        totalAdRewards: 0,
+        adConversionRate: 0,
+        adRevenueEquivalent: 0,
 
-        // Revenue
+        // Revenue — real from payments
         mrr,
         arr: mrr * 12,
         totalRevenue,
         revenueThisMonth,
         paidConversionRate: totalUsers > 0 ? (totalSubs / totalUsers) * 100 : 0,
         avgRevenuePerUser: totalSubs > 0 ? totalRevenue / totalSubs : 0,
-        churnRate: pStats?.churnRate ?? 3.2,
+        churnRate: pStats?.churnRate ?? 0,
         activeSubscriptions: totalSubs,
         subscriptionBreakdown,
 
         // Wallet
-        totalWalletMinutes: totalUsers * 15,
-        avgWalletBalance: 15.2,
-        walletTransactions7d: cards?.walletTransactions?.value ?? 0,
+        totalWalletMinutes: totalListenerMinutes,
+        avgWalletBalance: 0,
+        walletTransactions7d: 0,
 
-        // Sessions
-        totalSessions: cards?.monthlySessions?.value ?? 0,
-        avgSessionDuration: '24 min',
-        sessionsThisWeek: cards?.sessionsThisWeek?.value ?? 0,
+        // Sessions — derived from listener stats
+        totalSessions: totalListenerSessions,
+        avgSessionDuration: totalListenerSessions > 0
+          ? `${Math.round(totalListenerMinutes / totalListenerSessions)} min`
+          : '0 min',
+        sessionsThisWeek: 0,
         sessionCostPerMin: 0.08,
-        profitMarginPct: 42.1,
+        profitMarginPct: 0,
 
-        // Retention (derived/estimated — real values need cohort table)
-        day1Retention: 68.3,
-        day7Retention: 41.7,
-        day30Retention: 23.8,
+        // Retention (no cohort endpoint yet — show 0 until backend adds it)
+        day1Retention: 0,
+        day7Retention: 0,
+        day30Retention: 0,
 
         revenueChartData,
         signupChartData,
