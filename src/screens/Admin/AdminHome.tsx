@@ -64,7 +64,7 @@ const AdminHome = () => {
   const navigation = useNavigation();
   const { theme } = useTheme();
   const { t } = useTranslationWithUpdate();
-  const { getReportStats } = useAdmin();
+  const { } = useAdmin(); // kept for future admin hook usage
 
   const [selectedPeriod, setSelectedPeriod] = React.useState('week');
   const [statsLoading, setStatsLoading] = React.useState(true);
@@ -100,68 +100,90 @@ const AdminHome = () => {
     const fetchStats = async () => {
       try {
         setStatsLoading(true);
-        const res = await getReportStats();
-        const cards24h = res?.stats?.applicationStatus24h?.cards;
-        const hourlyData = res?.stats?.applicationStatus24h?.userProgressEngagementRatio;
 
-        if (cards24h) {
-          setOverviewCards([
-            {
-              key: 'activeUsers',
-              value: formatNumber(cards24h.activeUsers?.value ?? 0),
-              change: formatChange(cards24h.activeUsers?.changePercent ?? 0),
-              positive: (cards24h.activeUsers?.changePercent ?? 0) >= 0,
-            },
-            {
-              key: 'monthlySessions',
-              value: formatNumber(cards24h.monthlySessions?.value ?? 0),
-              change: formatChange(cards24h.monthlySessions?.changePercent ?? 0),
-              positive: (cards24h.monthlySessions?.changePercent ?? 0) >= 0,
-            },
-            {
-              key: 'newSignups',
-              value: formatNumber(cards24h.newSignups?.value ?? 0),
-              change: formatChange(cards24h.newSignups?.changePercent ?? 0),
-              positive: (cards24h.newSignups?.changePercent ?? 0) >= 0,
-            },
-            {
-              key: 'listenerOnlineMinutes',
-              value: formatNumber(cards24h.listenerOnlineMinutes?.value ?? 0),
-              change: formatChange(cards24h.listenerOnlineMinutes?.changePercent ?? 0),
-              positive: (cards24h.listenerOnlineMinutes?.changePercent ?? 0) >= 0,
-            },
-          ]);
-        }
+        // Fetch real user data — admin/users returns { users, pagination: { total } }
+        const now = new Date();
+        const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
-        if (hourlyData && hourlyData.length > 0) {
-          // Build labels based on selectedPeriod
-          const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-          const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-          const now = new Date();
+        const [usersRes, listenersRes] = await Promise.allSettled([
+          apiInstance.get('admin/users', { params: { limit: 1000, offset: 0 } }),
+          apiInstance.get('admin/users', { params: { limit: 1000, offset: 0, role: 'listener' } }),
+        ]);
 
-          const getLabel = (idx: number, total: number): string => {
-            if (selectedPeriod === 'week') {
-              // last 7 day names
-              const d = new Date(now);
-              d.setDate(d.getDate() - (total - 1 - idx));
-              return DAYS[d.getDay()];
-            }
-            // month or year → distribute across last 12 months
-            const monthIdx = (now.getMonth() - (11 - idx) + 12) % 12;
-            return MONTHS[monthIdx];
-          };
+        const usersData = usersRes.status === 'fulfilled' ? (usersRes.value as any)?.data : null;
+        const listenersData = listenersRes.status === 'fulfilled' ? (listenersRes.value as any)?.data : null;
 
-          // Aggregate into up to 12 buckets for month/year; keep all for week
-          const BUCKETS = selectedPeriod === 'week' ? 7 : 12;
-          const bucketSize = Math.ceil(hourlyData.length / BUCKETS);
-          const aggregated = Array.from({ length: BUCKETS }, (_, bi) => {
-            const slice = hourlyData.slice(bi * bucketSize, (bi + 1) * bucketSize);
-            const avg = slice.length ? slice.reduce((s: number, x: any) => s + (x.activeUsers ?? 0), 0) : 0;
-            return { value: avg, label: getLabel(bi, BUCKETS) };
-          });
+        const allUsers: any[] = usersData?.users ?? [];
+        const totalUsers: number = usersData?.pagination?.total ?? allUsers.length;
+        const listenerUsers: any[] = listenersData?.users ?? [];
 
-          setEngagementData(aggregated);
-        }
+        const newSignups24h = allUsers.filter(u => new Date(u.createdAt) >= yesterday).length;
+        const prevSignups24h = allUsers.filter(u => {
+          const d = new Date(u.createdAt);
+          return d >= new Date(yesterday.getTime() - 24 * 60 * 60 * 1000) && d < yesterday;
+        }).length;
+        const signupChangePct = prevSignups24h > 0
+          ? ((newSignups24h - prevSignups24h) / prevSignups24h) * 100
+          : newSignups24h > 0 ? 100 : 0;
+
+        const totalListenerSessions = listenerUsers.reduce((s: number, u: any) => s + (u.stats?.totalSessions ?? 0), 0);
+        const totalListenerMinutes = listenerUsers.reduce((s: number, u: any) => s + (u.stats?.totalMinutes ?? 0), 0);
+
+        setOverviewCards([
+          {
+            key: 'activeUsers',
+            value: formatNumber(totalUsers),
+            change: '+0.00%',
+            positive: true,
+          },
+          {
+            key: 'monthlySessions',
+            value: formatNumber(totalListenerSessions),
+            change: '+0.00%',
+            positive: true,
+          },
+          {
+            key: 'newSignups',
+            value: formatNumber(newSignups24h),
+            change: formatChange(signupChangePct),
+            positive: signupChangePct >= 0,
+          },
+          {
+            key: 'listenerOnlineMinutes',
+            value: formatNumber(totalListenerMinutes),
+            change: '+0.00%',
+            positive: true,
+          },
+        ]);
+
+        // Build engagement chart: signups per day for last 7 or 30 days
+        const DAYS_LABEL = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const MONTHS_LABEL = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const BUCKETS = selectedPeriod === 'week' ? 7 : 12;
+
+        const aggregated = Array.from({ length: BUCKETS }, (_, bi) => {
+          if (selectedPeriod === 'week') {
+            const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (6 - bi));
+            const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+            const count = allUsers.filter(u => {
+              const d = new Date(u.createdAt);
+              return d >= dayStart && d < dayEnd;
+            }).length;
+            return { value: count, label: DAYS_LABEL[dayStart.getDay()] };
+          } else {
+            const monthStart = new Date(now.getFullYear(), now.getMonth() - (11 - bi), 1);
+            const monthEnd = new Date(now.getFullYear(), now.getMonth() - (10 - bi), 1);
+            const count = allUsers.filter(u => {
+              const d = new Date(u.createdAt);
+              return d >= monthStart && d < monthEnd;
+            }).length;
+            return { value: count, label: MONTHS_LABEL[monthStart.getMonth()] };
+          }
+        });
+
+        setEngagementData(aggregated);
       } catch (error) {
         console.error('Failed to load admin stats:', error);
       } finally {
