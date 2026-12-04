@@ -22,6 +22,8 @@ import { getKeyboardAwareScrollViewProps } from '../../utils/keyboard';
 import { toastError, toastSuccess } from '../../utils/toast';
 import { routes } from '../../navigation/routes';
 import { Loader } from '../../components/Loader';
+// Apple auth is iOS-only — conditional require prevents the native module
+// from loading on Android where it doesn't exist (would crash on import).
 const appleAuth = Platform.OS === 'ios'
   ? require('@invertase/react-native-apple-authentication').default
   : null;
@@ -143,6 +145,22 @@ const LogIn = () => {
     } catch (error: any) { toastError({ text: error?.error || 'Social login failed' }); }
     finally { setLoading(false); }
   };
+<<<<<<< HEAD
+=======
+  const handleAppleLogin = async () => {
+    if (!appleAuth) return; // Not available on Android
+    const appleAuthRequestResponse = await appleAuth.performRequest({
+      requestedOperation: appleAuth.Operation.LOGIN,
+      requestedScopes: [
+        appleAuth.Scope.FULL_NAME,
+        appleAuth.Scope.EMAIL,
+        appleAuth.Scope.FULL_NAME,
+      ],
+    });
+    const credentialState = await appleAuth.getCredentialStateForUser(
+      appleAuthRequestResponse.user
+    );
+>>>>>>> 1b00177 (Fix Android crash: replace iOS-only imports with conditional requires)
 
   const handleAppleLogin = async () => {
   if (!appleAuth) return; // Not available on Android

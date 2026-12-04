@@ -31,6 +31,8 @@ import { useListenerNavigation } from '../../hooks/useListenerNavigation';
 import { useVenterNavigation } from '../../hooks/useVenterNavigation';
 import { useAbandonedSignup } from '../../hooks/useAbandonedSignup';
 
+// Apple auth is iOS-only — conditional require prevents the native module
+// from loading on Android where it doesn't exist (would crash on import).
 const appleAuth = Platform.OS === 'ios'
   ? require('@invertase/react-native-apple-authentication').default
   : null;
@@ -172,8 +174,8 @@ const SignUp = ({ route }: any) => {
   };
 
   const handleAppleLogin = async () => {
-  if (!appleAuth) return;
-  const appleAuthRequestResponse = await appleAuth.performRequest({
+    if (!appleAuth) return; // Not available on Android
+    const appleAuthRequestResponse = await appleAuth.performRequest({
       requestedOperation: appleAuth.Operation.LOGIN,
       requestedScopes: [appleAuth.Scope.FULL_NAME, appleAuth.Scope.EMAIL],
     });
