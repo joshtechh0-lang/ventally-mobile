@@ -317,7 +317,7 @@ const SignUp = ({ route }: any) => {
           </View>
 
           {/* Email/Password fields */}
-          <View style={{ width: '100%' }}>
+          <View style={{ width: '100%', paddingHorizontal: wp(5) }}>
             <Input
               containerStyle={{ width: '100%', marginBottom: hp(1.5) }}
               title="Email"
