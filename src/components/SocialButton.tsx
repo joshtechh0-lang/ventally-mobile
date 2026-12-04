@@ -3,7 +3,8 @@ import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { alpha, hp, wp } from '../utils/size';
 import { useTheme } from '../theme';
 import { getGlassColors } from '../utils/glassColors';
-import { appleIcon, googleIcon } from '../assets/icons';
+const appleIcon = require('../assets/icons/appleLogin.png');
+const googleIcon = require('../assets/icons/google.png');
 
 interface SocialButtonProps {
   icon: string;
