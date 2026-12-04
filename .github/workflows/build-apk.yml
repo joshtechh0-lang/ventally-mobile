@@ -66,6 +66,10 @@ jobs:
     needs: build
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -75,10 +79,20 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - uses: actions/download-artifact@v4
-        with:
-          name: ventally-debug-apk
-          path: ./apk
+      - run: npm install --legacy-peer-deps
+      - name: Setup Android SDK
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+          echo "ndk.dir=$ANDROID_NDK_HOME" >> android/local.properties
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses 2>/dev/null || true
+      - run: chmod +x android/gradlew
+      - name: Build debug APK with bundled JS (no Metro needed)
+        run: |
+          # Bundle JS into the debug APK so it runs standalone on the emulator
+          cd android && ./gradlew assembleDebug \
+            --no-daemon \
+            -PreactNativeArchitectures=x86_64 \
+            -PbundleInDebug=true
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 29
@@ -86,18 +100,61 @@ jobs:
           target: default
           emulator-options: -no-window -no-audio -no-snapshot -gpu swiftshader_indirect
           script: |
-            adb install $(find ./apk -name "*.apk" | head -1)
+            APK=$(find android/app/build/outputs/apk/debug -name "*.apk" | head -1)
+            echo "Installing APK: $APK"
+            adb install "$APK"
+
+            # Clear existing logcat
             adb logcat -c
+
+            # Launch app
             adb shell am start -n com.ventally/.MainActivity
-            sleep 15
+            sleep 10
+
+            # Get screen dimensions for tapping
+            SCREEN=$(adb shell wm size | grep -oP '\d+x\d+' | head -1)
+            WIDTH=$(echo $SCREEN | cut -d'x' -f1)
+            HEIGHT=$(echo $SCREEN | cut -d'x' -f2)
+            echo "Screen: ${WIDTH}x${HEIGHT}"
+
+            # Dump the UI hierarchy to find the Sign Up button
+            adb shell uiautomator dump /sdcard/ui_before.xml 2>/dev/null || true
+            adb pull /sdcard/ui_before.xml ui_before.xml 2>/dev/null || true
+            echo "=== UI HIERARCHY (initial screen) ==="
+            cat ui_before.xml 2>/dev/null | grep -i "sign\|signup\|register\|button" | head -20 || echo "(could not dump UI)"
+
+            # Try to tap the Sign Up button — coordinates depend on screen size
+            # Typically Sign Up is in the lower half of the splash/onboarding screen
+            # First attempt: tap center-bottom area where Sign Up usually lives
+            CENTER_X=$((WIDTH / 2))
+            SIGNUP_Y=$((HEIGHT * 70 / 100))
+            echo "Tapping Sign Up at approximately: ${CENTER_X},${SIGNUP_Y}"
+            adb shell input tap $CENTER_X $SIGNUP_Y
+            sleep 5
+
+            # Dump UI again to see what screen we're on
+            adb shell uiautomator dump /sdcard/ui_after.xml 2>/dev/null || true
+            adb pull /sdcard/ui_after.xml ui_after.xml 2>/dev/null || true
+            echo "=== UI HIERARCHY (after tap) ==="
+            cat ui_after.xml 2>/dev/null | grep -i "sign\|signup\|register\|email\|password\|button" | head -20 || echo "(could not dump UI)"
+
+            # Capture full logcat
             adb logcat -d > logcat.txt 2>&1
+
             echo "=== CRASH / FATAL LINES ==="
-            grep -E "FATAL|AndroidRuntime|CRASH|beginning of crash|Fatal signal|SIGSEGV|SIGABRT|backtrace|libc.*abort" logcat.txt | head -80 || echo "(no crash lines found)"
-            echo "=== FULL LOGCAT (last 300 lines) ==="
-            tail -300 logcat.txt
+            grep -E "FATAL|AndroidRuntime|CRASH|beginning of crash|Fatal signal|SIGSEGV|SIGABRT|backtrace|libc.*abort" logcat.txt | head -80 || echo "(no native crash lines found)"
+
+            echo "=== REACT NATIVE JS ERRORS ==="
+            grep -E "ReactNativeJS|ERROR|Exception|Error:|console\.error|redbox|invariant" logcat.txt | head -80 || echo "(no JS error lines found)"
+
+            echo "=== FULL LOGCAT (last 500 lines) ==="
+            tail -500 logcat.txt
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: crash-logcat
-          path: logcat.txt
+          path: |
+            logcat.txt
+            ui_before.xml
+            ui_after.xml
           retention-days: 7
