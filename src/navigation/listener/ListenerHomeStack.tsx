@@ -2,7 +2,9 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Image, View, Text, StyleSheet, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { BlurView } from '@react-native-community/blur';
+const BlurView = Platform.OS === 'ios'
+  ? require('@react-native-community/blur').BlurView
+  : View;
 import { useDispatch } from 'react-redux';
 import { setRequests } from '../../store/slices/listenerSlice';
 import socketService from '../../sockets';
