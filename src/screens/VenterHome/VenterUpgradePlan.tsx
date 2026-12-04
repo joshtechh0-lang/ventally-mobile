@@ -56,6 +56,7 @@ const VenterUpgradePlan = () => {
             const isConsistentCare = lower.includes('consistent care');
             const isPayAsYouGo     = lower.includes('pay as you go');
             const isFree           = lower.includes('free trial') || lower.includes('free tier');
+            const isAdSupported    = lower.includes('free with ads');
             const nameKey =
               isLightSupport   ? 'ChoosePlan.basicPlan' :
               isBalanced       ? 'ChoosePlan.standardPlan' :
@@ -92,6 +93,7 @@ const VenterUpgradePlan = () => {
               monthlyPrice: Number(p.price_monthly) || Number(p.monthlyPrice) || 0,
               annualPrice: Number(p.annual_price) || Number(p.annualPrice) || 0,
               features: p.features || [],
+              isAdSupported,
             };
           });
         setPlans(mapped);

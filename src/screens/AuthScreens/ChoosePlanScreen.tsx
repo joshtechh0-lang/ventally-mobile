@@ -76,7 +76,8 @@ const ChoosePlanScreen = () => {
           const isHighSupport     = lower.includes('high support');
           const isConsistentCare  = lower.includes('consistent care');
           const isPayAsYouGo      = lower.includes('pay as you go');
-          const isFree            = lower.includes('free trial') || lower.includes('free tier');
+          const isFree = lower.includes('free trial') || lower.includes('free tier');
+          const isAdSupported = lower.includes('free with ads');
 
           const nameKey =
             isLightSupport   ? 'ChoosePlan.basicPlan' :
@@ -116,6 +117,7 @@ const ChoosePlanScreen = () => {
             descriptionKey,
             overageKey,
             messagesKey,
+            isAdSupported,
             monthlyPrice: Number(p.price_monthly) || 0,
             annualPrice: Number(p.annual_price) || 0,
             features: p.features?.features || [],

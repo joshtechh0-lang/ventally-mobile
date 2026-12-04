@@ -165,7 +165,7 @@ const VenterWatchAdsScreen = () => {
   const claimReward = async (type: RewardType) => {
     setClaiming(true);
     try {
-      await apiInstance.post('ads/claim-reward', { rewardType: type });
+      await apiInstance.post('payments/ad-reward', { rewardType: type });
     } catch {
       // silent — backend may not have this yet
     } finally {
