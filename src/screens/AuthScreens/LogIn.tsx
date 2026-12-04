@@ -145,22 +145,6 @@ const LogIn = () => {
     } catch (error: any) { toastError({ text: error?.error || 'Social login failed' }); }
     finally { setLoading(false); }
   };
-<<<<<<< HEAD
-=======
-  const handleAppleLogin = async () => {
-    if (!appleAuth) return; // Not available on Android
-    const appleAuthRequestResponse = await appleAuth.performRequest({
-      requestedOperation: appleAuth.Operation.LOGIN,
-      requestedScopes: [
-        appleAuth.Scope.FULL_NAME,
-        appleAuth.Scope.EMAIL,
-        appleAuth.Scope.FULL_NAME,
-      ],
-    });
-    const credentialState = await appleAuth.getCredentialStateForUser(
-      appleAuthRequestResponse.user
-    );
->>>>>>> 1b00177 (Fix Android crash: replace iOS-only imports with conditional requires)
 
   const handleAppleLogin = async () => {
   if (!appleAuth) return; // Not available on Android
