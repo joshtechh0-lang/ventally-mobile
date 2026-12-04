@@ -76,8 +76,8 @@ const ChoosePlanScreen = () => {
           const isHighSupport     = lower.includes('high support');
           const isConsistentCare  = lower.includes('consistent care');
           const isPayAsYouGo      = lower.includes('pay as you go');
-          const isFree = lower.includes('free trial') || lower.includes('free tier');
-          const isAdSupported = lower.includes('free with ads');
+          const isFree            = lower.includes('free trial') || lower.includes('free tier');
+          const isAdSupported     = lower.includes('free with ads');
 
           const nameKey =
             isLightSupport   ? 'ChoosePlan.basicPlan' :
@@ -116,6 +116,7 @@ const ChoosePlanScreen = () => {
             description: `${p.included_minutes} minutes included.`,
             descriptionKey,
             overageKey,
+            isAdSupported,
             messagesKey,
             isAdSupported,
             monthlyPrice: Number(p.price_monthly) || 0,
@@ -597,6 +598,11 @@ const ChoosePlanScreen = () => {
                             )}
                             {!!item.messagesKey && !!t(item.messagesKey) && (
                               <Text style={styles.planDescription}>{t(item.messagesKey)}</Text>
+                            )}
+                            {item.isAdSupported && (
+                              <Text style={[styles.planDescription, { color: '#B8F5D0', marginTop: hp(0.5) }]}>
+                                📺 Watch 3 ads → earn 5 min + 20 messages
+                              </Text>
                             )}
                           </View>
                           <View
