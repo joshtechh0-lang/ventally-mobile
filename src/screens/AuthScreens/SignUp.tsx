@@ -16,6 +16,7 @@ import PasswordInput from '../../components/PasswordInput';
 import Button from '../../components/Button';
 import SocialButton from '../../components/SocialButton';
 import { chatIcon } from '../../assets/icons';
+import googleIcon from '../../assets/icons/google.png';
 import apiInstance, { ApiResponse, setTokens } from '../../api/apiInstance';
 import { toastError, toastSuccess } from '../../utils/toast';
 import { routes } from '../../navigation/routes';
