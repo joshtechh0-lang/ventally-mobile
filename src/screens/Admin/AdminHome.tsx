@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, Image, BackHandler, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Image, BackHandler, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useTranslationWithUpdate } from '../../hooks/useTranslationWithUpdate';
 import { LineChart, BarChart } from 'react-native-gifted-charts';
 import { hp, wp } from '../../utils/size';
@@ -363,7 +363,34 @@ const AdminHome = () => {
           </View>
         )}
 
-        {/* Live Online Stats */}
+        {/* Analytics Dashboard shortcut */}
+    <TouchableOpacity
+      onPress={() => (navigation as any).navigate(routes.adminInternal, { screen: routes.adminAnalyticsDashboard })}
+      activeOpacity={0.8}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        backgroundColor: 'rgba(167,139,250,0.15)',
+        borderRadius: hp(2),
+        paddingVertical: hp(1.8),
+        paddingHorizontal: wp(4),
+        marginBottom: hp(2),
+        borderWidth: 0.5,
+        borderColor: 'rgba(167,139,250,0.4)',
+      }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(2) }}>
+        <Text style={{ fontSize: hp(2.2) }}>📊</Text>
+        <View>
+          <Text style={{ fontFamily: fontFamilies.semiBold, fontSize: hp(1.8), color: theme.white }}>Analytics Dashboard</Text>
+          <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.3), color: 'rgba(255,255,255,0.5)' }}>Signups · Revenue · Funnels · Retention</Text>
+        </View>
+      </View>
+      <Text style={{ fontSize: hp(2.2), color: 'rgba(255,255,255,0.4)' }}>›</Text>
+    </TouchableOpacity>
+
+    {/* Live Online Stats */}
     <View style={{ flexDirection: 'row', gap: wp(2), marginBottom: hp(2) }}>
       <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: hp(2), padding: hp(2), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(2) }}>

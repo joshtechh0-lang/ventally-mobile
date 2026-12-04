@@ -72,6 +72,10 @@ const AdminSettings = ({ navigation }: any) => {
             onPress={() => (navigation as any).navigate(routes.venterSecurity)}
           />
           <SettingsItem
+            title={t('Admin.settings.options.analytics') || 'Analytics Dashboard'}
+            onPress={() => (navigation as any).navigate(routes.adminInternal, { screen: routes.adminAnalyticsDashboard })}
+          />
+          <SettingsItem
             title={t('Admin.settings.options.financialStats')}
             onPress={() => (navigation as any).navigate(routes.adminInternal, { screen: routes.adminFinancialStats })}
           />

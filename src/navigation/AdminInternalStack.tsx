@@ -21,6 +21,7 @@ import AdminRolesPermissions from '../screens/Admin/AdminRolesPermissions';
 import AdminPermissionsUpdateSuccess from '../screens/Admin/AdminPermissionsUpdateSuccess';
 import AdminCrisisConf from '../screens/Admin/AdminCrisisConf';
 import AdminExports from '../screens/Admin/AdminExports';
+import AdminAnalyticsDashboard from '../screens/Admin/AdminAnalyticsDashboard';
 import NotificationsSettings from '../screens/VenterHome/NotificationsSettings';
 
 const Stack = createStackNavigator();
@@ -48,6 +49,7 @@ const AdminInternalStack = () => {
             <Stack.Screen name={routes.adminPermissionsUpdateSuccess} component={AdminPermissionsUpdateSuccess} />
             <Stack.Screen name={routes.adminCrisisConf} component={AdminCrisisConf} />
             <Stack.Screen name={routes.adminExports} component={AdminExports} />
+            <Stack.Screen name={routes.adminAnalyticsDashboard} component={AdminAnalyticsDashboard} />
             <Stack.Screen name={routes.venterNotifications} component={NotificationsSettings} />
         </Stack.Navigator>
     );

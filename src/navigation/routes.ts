@@ -170,6 +170,7 @@ export const routes = {
   adminPermissionsUpdateSuccess: 'adminPermissionsUpdateSuccess',
   adminCrisisConf: 'adminCrisisConf',
   adminExports: 'adminExports',
+  adminAnalyticsDashboard: 'adminAnalyticsDashboard',
   changeEmail: 'changeEmail',
   passwordChangeOTP: 'passwordChangeOTP',
   updateCredential: 'updateCredential',
