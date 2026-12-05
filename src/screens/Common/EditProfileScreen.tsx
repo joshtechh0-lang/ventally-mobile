@@ -71,37 +71,37 @@ const EditProfileScreen = () => {
 
     const items = [
         {
-            title: t('EditProfile.gender'),
+            title: t('EditProfile.gender') || 'Gender',
             route: routes.genderIdentity,
             params: { edit: true },
             value: user?.gender || '',
         },
         {
-            title: t('EditProfile.culturalBackground'),
+            title: t('EditProfile.culturalBackground') || 'Cultural Background',
             route: routes.racialIdentity,
             params: { edit: true },
             value: user?.culturalBackground || '',
         },
         {
-            title: t('EditProfile.ethnicity'),
+            title: t('EditProfile.ethnicity') || 'Ethnicity',
             route: routes.ethnicity,
             params: { edit: true },
             value: user?.ethnicity || '',
         },
         {
-            title: t('EditProfile.ageGroup'),
+            title: t('EditProfile.ageGroup') || 'Age Group',
             route: routes.ageGroup,
             params: { edit: true },
             value: user?.ageGroup || '',
         },
         {
-            title: t('EditProfile.lgbtq'),
+            title: t('EditProfile.lgbtq') || 'LGBTQ+ Identity',
             route: routes.lgbtqIdentity,
             params: { edit: true },
             value: user?.lgbtqIdentity || '',
         },
         {
-            title: t('EditProfile.faith'),
+            title: t('EditProfile.faith') || 'Faith or Belief',
             route: routes.faithOrBelief,
             params: { edit: true },
             value: user?.faithOrBelief || '',
@@ -143,7 +143,7 @@ const EditProfileScreen = () => {
         <HomeWrapper key={langKey}>
             <Loader isVisible={loading} />
             <ScreenHeader
-                title={t('EditProfile.title')}
+                title={t('EditProfile.title') || 'Edit Profile'}
                 onBackPress={handleBack}
             />
             <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
@@ -192,7 +192,7 @@ const EditProfileScreen = () => {
 
                         <SettingsItem
                             type='info'
-                            title={t('EditProfile.specialTopics')}
+                            title={t('EditProfile.specialTopics') || 'Special Topics'}
                             value={user?.specialTopics?.length ? `${user.specialTopics.length} selected` : ''}
                             onPress={() => (navigation.navigate as any)(routes.specialTopics, { edit: true })}
                         />
