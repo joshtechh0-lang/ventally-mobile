@@ -14,19 +14,20 @@ LogBox.ignoreAllLogs();
 // === TEMPORARY DEBUG ERROR BOUNDARY ===
 // Shows JS errors on screen instead of crashing silently on release builds.
 // Remove this once the Android Sign Up crash is identified and fixed.
-interface ErrorBoundaryState { hasError: boolean; error: string; stack: string; }
+interface ErrorBoundaryState { hasError: boolean; error: string; stack: string; componentStack: string; }
 class ErrorBoundary extends Component<{ children: React.ReactNode }, ErrorBoundaryState> {
   constructor(props: { children: React.ReactNode }) {
     super(props);
-    this.state = { hasError: false, error: '', stack: '' };
+    this.state = { hasError: false, error: '', stack: '', componentStack: '' };
   }
   static getDerivedStateFromError(error: Error) {
-    return { hasError: true, error: error?.message || String(error), stack: error?.stack || '' };
+    return { hasError: true, error: error?.message || String(error), stack: error?.stack || '', componentStack: '' };
   }
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error('[ErrorBoundary] Caught error:', error.message);
     console.error('[ErrorBoundary] Stack:', error.stack);
     console.error('[ErrorBoundary] Component stack:', info.componentStack);
+    this.setState({ componentStack: info.componentStack || '' });
   }
   render() {
     if (this.state.hasError) {
@@ -36,7 +37,9 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, ErrorBounda
             <Text style={errStyles.title}>⚠️ App Crashed</Text>
             <Text style={errStyles.label}>Error:</Text>
             <Text style={errStyles.message}>{this.state.error}</Text>
-            <Text style={errStyles.label}>Stack:</Text>
+            <Text style={errStyles.label}>Component Stack (READ THIS):</Text>
+            <Text style={errStyles.stack}>{this.state.componentStack}</Text>
+            <Text style={errStyles.label}>JS Stack:</Text>
             <Text style={errStyles.stack}>{this.state.stack}</Text>
           </ScrollView>
         </View>

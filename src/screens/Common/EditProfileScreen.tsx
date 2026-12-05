@@ -44,11 +44,35 @@ const EditProfileScreen = () => {
             const data = res?.data;
             if (data) {
                 const { user: userInfo, preferences, wallet } = data;
+                // Sanitise the API response before merging into Redux.
+                // Raw userInfo may contain fields with unexpected types (arrays,
+                // objects, booleans) that crash React Native if rendered directly.
+                const safeUserInfo: Partial<import('../../store/slices/userSlice').User> = {
+                    id: typeof userInfo?.id === 'string' ? userInfo.id : undefined,
+                    name: typeof (userInfo?.displayName || userInfo?.firstName) === 'string'
+                        ? (userInfo?.displayName || userInfo?.firstName || '') : '',
+                    displayName: typeof userInfo?.displayName === 'string' ? userInfo.displayName : undefined,
+                    email: typeof userInfo?.email === 'string' ? userInfo.email : undefined,
+                    image: typeof (userInfo?.profilePictureUrl || userInfo?.image) === 'string'
+                        ? (userInfo?.profilePictureUrl || userInfo?.image || '') : undefined,
+                    role: (userInfo?.userType === 'venter' || userInfo?.userType === 'listener' || userInfo?.userType === 'admin')
+                        ? userInfo.userType : (userInfo?.role || ''),
+                    userType: typeof userInfo?.userType === 'string' ? userInfo.userType : undefined,
+                    phone: typeof userInfo?.phone === 'string' ? userInfo.phone : (userInfo?.phone == null ? null : undefined),
+                    isVerified: typeof userInfo?.isVerified === 'boolean' ? userInfo.isVerified : undefined,
+                    verificationDocumentStatus: typeof userInfo?.verificationDocumentStatus === 'string'
+                        ? userInfo.verificationDocumentStatus : undefined,
+                    verificationStatus: typeof userInfo?.verificationStatus === 'string'
+                        ? userInfo.verificationStatus : undefined,
+                    activeRole: typeof userInfo?.activeRole === 'string' ? userInfo.activeRole : undefined,
+                    availableRoles: Array.isArray(userInfo?.availableRoles)
+                        ? userInfo.availableRoles.filter((r: any) => typeof r === 'string') : undefined,
+                };
                 dispatch(updateUser({
-                    name: userInfo?.displayName || userInfo?.firstName || '',
-                    email: userInfo?.email || '',
-                    image: userInfo?.profilePictureUrl || '',
-                    role: userInfo?.userType || '',
+                    name: safeUserInfo.name || userInfo?.displayName || userInfo?.firstName || '',
+                    email: safeUserInfo.email || '',
+                    image: safeUserInfo.image || '',
+                    role: safeUserInfo.role || '',
                     balance: wallet?.balanceCurrency ?? wallet?.balanceMinutes ?? 0,
                     gender: preferences?.genderIdentity || '',
                     ageGroup: preferences?.ageGroup || '',
@@ -56,9 +80,9 @@ const EditProfileScreen = () => {
                     ethnicity: preferences?.ethnicity || '',
                     lgbtqIdentity: preferences?.lgbtqIdentity || '',
                     faithOrBelief: preferences?.faithOrBelief || '',
-                    specialTopics: preferences?.specialTopics || [],
+                    specialTopics: Array.isArray(preferences?.specialTopics) ? preferences.specialTopics : [],
                 }));
-                dispatch(updateUser(userInfo))
+                dispatch(updateUser(safeUserInfo))
             }
         } catch (error) {
             console.log('Error fetching profile:', error);
