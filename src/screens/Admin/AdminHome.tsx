@@ -74,20 +74,16 @@ const AdminHome = () => {
   const [overviewCards, setOverviewCards] = React.useState(FALLBACK_CARDS);
   const [engagementData, setEngagementData] = React.useState<{ value: number; label: string }[]>([]);
 
-  // Fetch online listener count
+  // Fetch online listener/venter counts — uses admin-only endpoint
   React.useEffect(() => {
     const fetchOnline = () => {
-      apiInstance.get('availability/listeners')
+      apiInstance.get('availability/admin/stats')
         .then((res: any) => {
-          const count = res?.data?.count ?? res?.data?.listeners?.length ?? 0;
-          setOnlineListeners(count);
+          const data = res?.data;
+          setOnlineListeners(data?.listenersOnline ?? 0);
+          setInAppListeners(data?.listenersInApp ?? 0);
+          setOnlineVenters(data?.ventersOnline ?? 0);
         })
-        .catch(() => {});
-      apiInstance.get('availability/venters/online')
-        .then((res: any) => { setOnlineVenters(res?.data?.count ?? 0); })
-        .catch(() => {});
-      apiInstance.get('availability/listeners/inapp')
-        .then((res: any) => { setInAppListeners(res?.data?.count ?? 0); })
         .catch(() => {});
     };
     fetchOnline();
