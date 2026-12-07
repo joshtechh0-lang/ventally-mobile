@@ -74,15 +74,26 @@ const EditProfileScreen = () => {
                     image: safeUserInfo.image || '',
                     role: safeUserInfo.role || '',
                     balance: wallet?.balanceCurrency ?? wallet?.balanceMinutes ?? 0,
-                    gender: preferences?.genderIdentity || '',
-                    ageGroup: preferences?.ageGroup || '',
-                    culturalBackground: preferences?.culturalBackground || '',
-                    ethnicity: preferences?.ethnicity || '',
-                    lgbtqIdentity: preferences?.lgbtqIdentity || '',
-                    faithOrBelief: preferences?.faithOrBelief || '',
-                    specialTopics: Array.isArray(preferences?.specialTopics) ? preferences.specialTopics : [],
+                    gender: typeof preferences?.genderIdentity === 'string' ? preferences.genderIdentity : '',
+                    ageGroup: typeof preferences?.ageGroup === 'string' ? preferences.ageGroup : '',
+                    culturalBackground: typeof preferences?.culturalBackground === 'string' ? preferences.culturalBackground : '',
+                    ethnicity: typeof preferences?.ethnicity === 'string' ? preferences.ethnicity : '',
+                    lgbtqIdentity: typeof preferences?.lgbtqIdentity === 'string' ? preferences.lgbtqIdentity : '',
+                    faithOrBelief: typeof preferences?.faithOrBelief === 'string' ? preferences.faithOrBelief : '',
+                    specialTopics: Array.isArray(preferences?.specialTopics)
+                        ? preferences.specialTopics.filter((s: any) => typeof s === 'string')
+                        : [],
+                    // Safe extra fields from safeUserInfo (all type-checked, no undefined on string fields)
+                    id: safeUserInfo.id,
+                    displayName: safeUserInfo.displayName,
+                    userType: safeUserInfo.userType,
+                    phone: safeUserInfo.phone,
+                    isVerified: safeUserInfo.isVerified,
+                    verificationDocumentStatus: safeUserInfo.verificationDocumentStatus,
+                    verificationStatus: safeUserInfo.verificationStatus,
+                    activeRole: safeUserInfo.activeRole,
+                    availableRoles: safeUserInfo.availableRoles,
                 }));
-                dispatch(updateUser(safeUserInfo))
             }
         } catch (error) {
             console.log('Error fetching profile:', error);
