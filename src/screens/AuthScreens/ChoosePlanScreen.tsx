@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, View, Text, StyleSheet, TouchableOpacity, Linking, Image, FlatList } from 'react-native';
+import { Platform, View, Text, StyleSheet, TouchableOpacity, Linking, Image, FlatList, ActivityIndicator } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useNavigation, useRoute , useFocusEffect } from '@react-navigation/native';
 import { useTranslationWithUpdate } from '../../hooks/useTranslationWithUpdate';
