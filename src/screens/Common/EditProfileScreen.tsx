@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, Text, Pressable, Image } from 'react-native';
+import { View, StyleSheet, ScrollView, Text, Pressable, Image, TouchableOpacity } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { useTranslationWithUpdate } from '../../hooks/useTranslationWithUpdate';
 import { useSelector, useDispatch } from 'react-redux';
@@ -219,44 +219,33 @@ const EditProfileScreen = () => {
                 </View> */}
 
                 <SettingsContainer style={{ width: '90%', alignSelf: 'center' }}>
-                    {items.map((item, index) => (
-                        <View style={styles.item}>
-
-                            <SettingsItem
-                                style={{ paddingVertical: hp(1) }}
-                                type='info'
-                                key={index}
-                                title={item.title}
-                                value={item.value}
-                                onPress={() => (navigation.navigate as any)(item.route, item.params)}
-                            />
-                            <Pressable
-                                onPress={() => (navigation.navigate as any)(item.route, item.params)}
-                                style={styles.valueContainer}>
-                                <Text style={styles.value}>{typeof item?.value === 'string' ? item.value : ''}</Text>
-
-                                <Image source={chevronIcon} style={[styles.chevron, { transform: [{ rotate: '-90deg' }] }]} resizeMode="contain" />
-
-                            </Pressable>
-                        </View>
-
-                    ))}
+                    {items.map((item, index) => {
+                        const safeValue = typeof item?.value === 'string' ? item.value : '';
+                        const safeTitle = typeof item?.title === 'string' ? item.title : '';
+                        return (
+                            <View key={index} style={styles.item}>
+                                <TouchableOpacity
+                                    onPress={() => (navigation.navigate as any)(item.route, item.params)}
+                                    style={styles.valueContainer}
+                                    activeOpacity={0.7}
+                                >
+                                    <Text style={[styles.value, { flex: 1, color: theme.white }]}>{safeTitle}</Text>
+                                    <Text style={styles.value}>{safeValue}</Text>
+                                    <Image source={chevronIcon} style={[styles.chevron, { transform: [{ rotate: '-90deg' }] }]} resizeMode="contain" />
+                                </TouchableOpacity>
+                            </View>
+                        );
+                    })}
                     <View style={styles.item}>
-
-                        <SettingsItem
-                            type='info'
-                            title={t('EditProfile.specialTopics') || 'Special Topics'}
-                            value={user?.specialTopics?.length ? `${user.specialTopics.length} selected` : ''}
-                            onPress={() => (navigation.navigate as any)(routes.specialTopics, { edit: true })}
-                        />
-                        <Pressable
+                        <TouchableOpacity
                             onPress={() => (navigation.navigate as any)(routes.specialTopics, { edit: true })}
                             style={styles.valueContainer}
-                        >                        <Text style={styles.value}>{user?.specialTopics?.length ? `${user.specialTopics.length} selected` : ''}</Text>
-
+                            activeOpacity={0.7}
+                        >
+                            <Text style={[styles.value, { flex: 1, color: theme.white }]}>{t('EditProfile.specialTopics') || 'Special Topics'}</Text>
+                            <Text style={styles.value}>{Array.isArray(user?.specialTopics) && user.specialTopics.length > 0 ? String(user.specialTopics.length) + ' selected' : ''}</Text>
                             <Image source={chevronIcon} style={[styles.chevron, { transform: [{ rotate: '-90deg' }] }]} resizeMode="contain" />
-
-                        </Pressable>
+                        </TouchableOpacity>
                     </View>
                 </SettingsContainer>
             </ScrollView>
