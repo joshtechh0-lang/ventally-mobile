@@ -254,7 +254,22 @@ export const MainNavigator = () => {
 
   return (
     <ThemeProvider>
-      <NavigationContainer ref={navigationRef} theme={{ dark: true, colors: { primary: '#ffffff', background: '#0B1313', card: '#0B1313', text: '#ffffff', border: '#0B1313', notification: '#ff0000' } }}>
+      <NavigationContainer
+        ref={navigationRef}
+        theme={{ dark: true, colors: { primary: '#ffffff', background: '#0B1313', card: '#0B1313', text: '#ffffff', border: '#0B1313', notification: '#ff0000' } }}
+        linking={{
+          prefixes: ['ventally://'],
+          config: {
+            screens: {
+              Auth: {
+                screens: {
+                  choosePlan: 'subscribe',
+                },
+              },
+            },
+          },
+        }}
+      >
         <View style={{ flex: 1, backgroundColor: '#0B1313' }}>
           <MyStack.Navigator
             initialRouteName={routes.auth}
