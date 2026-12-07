@@ -44,7 +44,25 @@ const ProfileScreen = () => {
     i18n.on('languageChanged', handler);
     return () => i18n.off('languageChanged', handler);
   }, [i18n]);
-    const { user, isVenter } = useSelector((state: RootState) => state.user)
+    const { user: rawUser, isVenter } = useSelector((state: RootState) => state.user)
+    // Sanitize persisted Redux state — old builds may have stored non-string
+    // values (objects, arrays, booleans) that crash React Native when rendered.
+    const user = React.useMemo(() => rawUser ? {
+        ...rawUser,
+        name: typeof rawUser.name === 'string' ? rawUser.name : '',
+        email: typeof rawUser.email === 'string' ? rawUser.email : '',
+        image: typeof rawUser.image === 'string' ? rawUser.image : '',
+        role: typeof rawUser.role === 'string' ? rawUser.role : '' as any,
+        gender: typeof rawUser.gender === 'string' ? rawUser.gender : '',
+        ageGroup: typeof rawUser.ageGroup === 'string' ? rawUser.ageGroup : '',
+        culturalBackground: typeof rawUser.culturalBackground === 'string' ? rawUser.culturalBackground : '',
+        ethnicity: typeof rawUser.ethnicity === 'string' ? rawUser.ethnicity : '',
+        lgbtqIdentity: typeof rawUser.lgbtqIdentity === 'string' ? rawUser.lgbtqIdentity : '',
+        faithOrBelief: typeof rawUser.faithOrBelief === 'string' ? rawUser.faithOrBelief : '',
+        specialTopics: Array.isArray(rawUser.specialTopics)
+            ? rawUser.specialTopics.filter((s: any) => typeof s === 'string')
+            : [],
+    } : rawUser, [rawUser]);
     console.log("user", { user, isVenter });
     const dispatch = useDispatch<AppDispatch>();
     // Mock role - in real app, get this from redux/context

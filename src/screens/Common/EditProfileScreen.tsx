@@ -27,7 +27,25 @@ const EditProfileScreen = () => {
     return () => i18n.off('languageChanged', handler);
   }, [i18n]);
     const dispatch = useDispatch();
-    const user = useSelector((state: RootState) => state.user.user);
+    const rawUser = useSelector((state: RootState) => state.user.user);
+    // Sanitize persisted Redux state — old builds may have stored non-string
+    // values (objects, arrays, booleans) that crash React Native when rendered.
+    const user = React.useMemo(() => ({
+        ...rawUser,
+        gender: typeof rawUser?.gender === 'string' ? rawUser.gender : '',
+        ageGroup: typeof rawUser?.ageGroup === 'string' ? rawUser.ageGroup : '',
+        culturalBackground: typeof rawUser?.culturalBackground === 'string' ? rawUser.culturalBackground : '',
+        ethnicity: typeof rawUser?.ethnicity === 'string' ? rawUser.ethnicity : '',
+        lgbtqIdentity: typeof rawUser?.lgbtqIdentity === 'string' ? rawUser.lgbtqIdentity : '',
+        faithOrBelief: typeof rawUser?.faithOrBelief === 'string' ? rawUser.faithOrBelief : '',
+        specialTopics: Array.isArray(rawUser?.specialTopics)
+            ? rawUser.specialTopics.filter((s: any) => typeof s === 'string')
+            : [],
+        name: typeof rawUser?.name === 'string' ? rawUser.name : '',
+        email: typeof rawUser?.email === 'string' ? rawUser.email : '',
+        image: typeof rawUser?.image === 'string' ? rawUser.image : '',
+        role: typeof rawUser?.role === 'string' ? rawUser.role : '' as any,
+    }), [rawUser]);
     const [loading, setLoading] = useState(false);
 
     // Fetch profile from API each time the screen is focused
