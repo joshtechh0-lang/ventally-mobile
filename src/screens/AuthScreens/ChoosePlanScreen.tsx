@@ -215,7 +215,8 @@ const ChoosePlanScreen = () => {
       } else {
         // Use Stripe for Android
         const res = await apiInstance.post('payments/create-subscription-checkout', {
-          "planId": selectedPlan
+          "planId": selectedPlan,
+          "billing_cycle": planType === 'annual' ? 'annual' : 'monthly'
         });
         setUrl(res?.data?.url);
       }
