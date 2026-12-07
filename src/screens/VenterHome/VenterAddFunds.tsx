@@ -601,7 +601,7 @@ const VenterAddFunds = () => {
                     <Text style={[s.membershipPerk, { marginBottom: hp(2) }]}>Unused minutes roll over</Text>
                     <TouchableOpacity
                         style={s.outlineBtn}
-                        onPress={() => (navigation as any).navigate(routes.venterUpgradePlan)}
+                        onPress={() => (navigation as any).navigate(routes.choosePlan)}
                         activeOpacity={0.8}
                     >
                         <Text style={s.outlineBtnText}>Subscribe</Text>
