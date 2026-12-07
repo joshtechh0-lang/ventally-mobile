@@ -144,7 +144,7 @@ const ChoosePlanScreen = () => {
 
   const isAdvancedPlan = (name: string) => {
     const lower = name.toLowerCase();
-    return lower.includes('consistent care') || lower.includes('high support');
+    return lower.includes('consistent care') || lower.includes('high support') || lower.includes('light support');
   };
 
   const isMostPopular = (p: any) => {
@@ -663,25 +663,7 @@ const ChoosePlanScreen = () => {
 
 
           </KeyboardAwareScrollView>
-          {/* See Advanced Plans Toggle */}
-          <TouchableOpacity
-            style={styles.advancedPlansLink}
-            onPress={() => setShowAdvanced(prev => !prev)}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.advancedPlansText}>
-              {showAdvanced
-                ? t('ChoosePlan.seeBasicPlans')
-                : t('ChoosePlan.seeAdvancedPlans')}
-            </Text>
-            <Image
-              source={chevronIcon}
-              style={[
-                styles.advancedPlansChevron,
-                { transform: [{ rotate: showAdvanced ? '90deg' : '-90deg' }] },
-              ]}
-            />
-          </TouchableOpacity>
+          {/* Advanced plans toggle hidden — only Free with Ads and Balanced Support shown */}
 
         {/* Trust Bar */}
         {!loading && (
@@ -702,13 +684,21 @@ const ChoosePlanScreen = () => {
           {/* Continue Button */}
           <View style={styles.continueButtonContainer}>
             <Button
-              title={
-                !loading && selectedPlan
-                  ? planType === 'annual'
-                    ? 'Pay $240 for one year →'
-                    : 'Subscribe for $25/month →'
-                  : t('ChoosePlan.continue')
-              }
+              title={(() => {
+                if (!loading && selectedPlan) {
+                  const p = plans.find(pl => pl.id === selectedPlan);
+                  if (!p) return t('ChoosePlan.continue');
+                  const isFree = (Number(p.monthlyPrice) || 0) === 0;
+                  if (isFree) return t('ChoosePlan.continue') || 'Continue →';
+                  if (planType === 'annual') {
+                    const annualAmt = Number(p.annualPrice) || 0;
+                    return `Pay $${annualAmt.toFixed(2)} for one year →`;
+                  }
+                  const monthlyAmt = Number(p.monthlyPrice) || 0;
+                  return `Subscribe for $${monthlyAmt.toFixed(2)}/month →`;
+                }
+                return t('ChoosePlan.continue');
+              })()}
               onPress={handleContinue}
             />
           </View>
