@@ -553,8 +553,8 @@ const ChoosePlanScreen = () => {
                     price === 0
                       ? t('ChoosePlan.free')
                       : planType === 'monthly'
-                        ? `${price.toFixed(2)} `
-                        : `${price.toFixed(2)}`;
+                        ? `$${price.toFixed(2)} `
+                        : `$${price.toFixed(2)}`;
 
                   return (
                     <TouchableOpacity
