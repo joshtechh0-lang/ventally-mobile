@@ -1,7 +1,7 @@
 import { IncomingCallOverlay } from '../components/IncomingCallOverlay';
 
 import React, { useEffect, useRef } from "react";
-import { View } from "react-native";
+import { View, Linking } from "react-native";
 import { createStackNavigator } from "@react-navigation/stack";
 import { NavigationContainer, createNavigationContainerRef } from "@react-navigation/native";
 import { ThemeProvider } from "../theme";
@@ -94,6 +94,25 @@ export const MainNavigator = () => {
   // Initialize Microsoft Clarity analytics
   React.useEffect(() => {
     // Clarity.initialize('xfn3np7ej2');
+  }, []);
+
+  // Deep link handler — ventally://subscribe → Choose Plan screen
+  useEffect(() => {
+    const handleDeepLink = (event: { url: string }) => {
+      if (event.url === 'ventally://subscribe') {
+        navigationRef.current?.navigate(routes.auth as never);
+        setTimeout(() => {
+          navigationRef.current?.navigate(routes.choosePlan as never);
+        }, 300);
+      }
+    };
+    // Handle link when app is already open
+    const subscription = Linking.addEventListener('url', handleDeepLink);
+    // Handle link that launched the app from cold start
+    Linking.getInitialURL().then((url) => {
+      if (url) handleDeepLink({ url });
+    });
+    return () => subscription.remove();
   }, []);
   useGlobalSessionEvents();
   const isAuthenticated = useSelector((state: RootState) => state.user.isAuthenticated);
@@ -257,18 +276,6 @@ export const MainNavigator = () => {
       <NavigationContainer
         ref={navigationRef}
         theme={{ dark: true, colors: { primary: '#ffffff', background: '#0B1313', card: '#0B1313', text: '#ffffff', border: '#0B1313', notification: '#ff0000' } }}
-        linking={{
-          prefixes: ['ventally://'],
-          config: {
-            screens: {
-              Auth: {
-                screens: {
-                  choosePlan: 'subscribe',
-                },
-              },
-            },
-          },
-        }}
       >
         <View style={{ flex: 1, backgroundColor: '#0B1313' }}>
           <MyStack.Navigator
