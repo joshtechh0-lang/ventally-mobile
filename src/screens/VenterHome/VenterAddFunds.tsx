@@ -577,7 +577,7 @@ const VenterAddFunds = () => {
                         </View>
                         <View style={s.rateLastRow}>
                             <Text style={s.rateLabel}>Chat</Text>
-                            <Text style={s.rateValue}>$0.39/min</Text>
+                            <Text style={s.rateValue}>$0.39/msg</Text>
                         </View>
                     </View>
                     <TouchableOpacity
