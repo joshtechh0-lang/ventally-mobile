@@ -20,6 +20,7 @@ import { toastError, toastSuccess } from '../../utils/toast';
 import { WebView } from 'react-native-webview';
 import EmptyState from '../../components/shared/EmptyState';
 import { useRoles } from '../../api/apiHooks/useRoles';
+import { useStripe } from '@stripe/stripe-react-native';
 import { setUser, setIsVenter } from '../../store/slices/userSlice';
 import { ScreenHeader } from '../../components';
 import { chevronIcon, starFilled } from '../../assets/icons';
@@ -49,6 +50,7 @@ const ChoosePlanScreen = () => {
   }, [i18n]);
   const dispatch = useDispatch();
   const { updateAvailableRoles, switchRole } = useRoles();
+  const { initPaymentSheet, presentPaymentSheet } = useStripe();
   const [selectedPlan, setSelectedPlan] = useState<string | undefined>();
   const [planType, setPlanType] = useState<'monthly' | 'annual'>('monthly');
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -213,12 +215,36 @@ const ChoosePlanScreen = () => {
         }
         await iapService.purchaseSubscription(sku);
       } else {
-        // Use Stripe for Android
-        const res = await apiInstance.post('payments/create-subscription-checkout', {
-          "planId": selectedPlan,
-          "billing_cycle": planType === 'annual' ? 'annual' : 'monthly'
+        // Use Stripe Payment Sheet for Android
+        const res = await apiInstance.post('payments/create-subscription-payment-sheet', {
+          planId: selectedPlan,
+          billing_cycle: planType === 'annual' ? 'annual' : 'monthly',
         });
-        setUrl(res?.data?.url);
+        const { clientSecret, customerId, ephemeralKeySecret } = res?.data || {};
+        if (!clientSecret) throw new Error('Failed to initialise payment sheet');
+
+        const { error: initError } = await initPaymentSheet({
+          merchantDisplayName: 'Ventally',
+          customerId,
+          customerEphemeralKeySecret: ephemeralKeySecret,
+          paymentIntentClientSecret: clientSecret,
+          allowsDelayedPaymentMethods: false,
+          defaultBillingDetails: { email: user?.email },
+        });
+        if (initError) throw new Error(initError.message);
+
+        const { error: presentError } = await presentPaymentSheet();
+        if (presentError) {
+          if (presentError.code !== 'Canceled') {
+            toastError({ text: presentError.message, theme });
+          }
+          return;
+        }
+
+        // Payment successful
+        toastSuccess({ text: 'Subscription activated!', theme });
+        (navigation as any).replace(routes.subscriptionSuccess, { plan: plans.find(p => p.id === selectedPlan) });
+        return;
       }
 
     } catch (err: any) {
