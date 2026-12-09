@@ -672,7 +672,7 @@ const handleChat = async () => {
                   <View style={{ width: 1, height: hp(3.5), backgroundColor: 'rgba(0,0,0,0.15)' }} />
                   <View>
                     <Text style={{ color: '#000', fontSize: hp(1.8), fontFamily: fontFamilies.bold }}>Start chat</Text>
-                    <Text style={{ color: 'rgba(0,0,0,0.5)', fontSize: hp(1.3), fontFamily: fontFamilies.normal }}>$0.39/min</Text>
+                    <Text style={{ color: 'rgba(0,0,0,0.5)', fontSize: hp(1.3), fontFamily: fontFamilies.normal }}>$0.39/msg</Text>
                   </View>
                 </TouchableOpacity>
               </View>
@@ -731,7 +731,7 @@ const handleChat = async () => {
                   <View style={{ width: 1, height: hp(3.5), backgroundColor: 'rgba(0,0,0,0.15)' }} />
                   <View>
                     <Text style={{ color: '#000', fontSize: hp(1.8), fontFamily: fontFamilies.bold }}>Start chat</Text>
-                    <Text style={{ color: 'rgba(0,0,0,0.5)', fontSize: hp(1.3), fontFamily: fontFamilies.normal }}>$0.39/min</Text>
+                    <Text style={{ color: 'rgba(0,0,0,0.5)', fontSize: hp(1.3), fontFamily: fontFamilies.normal }}>$0.39/msg</Text>
                   </View>
                 </TouchableOpacity>
               </View>
