@@ -283,7 +283,7 @@ const FindingListenerScreen = ({ route }: any) => {
                 {paymentMode === 'payg' && (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(2), backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: hp(999), paddingHorizontal: wp(4), paddingVertical: hp(0.8), borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.15)' }}>
                     <Text style={{ fontSize: hp(1.5) }}>💳</Text>
-                    <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: hp(1.5), fontFamily: fontFamilies.medium }}>{isCall ? '$0.69/min · voice' : '$0.39/min · chat'}</Text>
+                    <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: hp(1.5), fontFamily: fontFamilies.medium }}>{isCall ? '$0.69/min · voice' : '$0.39/msg · chat'}</Text>
                   </View>
                 )}
               </View>
