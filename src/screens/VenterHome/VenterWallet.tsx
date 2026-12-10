@@ -58,6 +58,7 @@ const VenterWallet = () => {
   const [loading, setLoading] = useState(false);
   const [loadingSubscription, setLoadingSubscription] = useState(false);
   const [subscription, setSubscription] = useState<any>(null);
+  const [availableMinutes, setAvailableMinutes] = useState<number | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
   const [cancelled, setCancelled] = useState(false);
   const [filter, setFilter] = useState(t('Wallet.paymentMethods')); // or 'All' if key needed
@@ -93,6 +94,8 @@ const VenterWallet = () => {
 
       if (balanceData?.balance) {
         setBalance(balanceData.balance);
+        const am = (balanceData as any).availableMinutes;
+        setAvailableMinutes(typeof am === 'number' ? am : null);
       }
 
       if (transactionsData?.transactions) {
@@ -100,7 +103,7 @@ const VenterWallet = () => {
       }
 
       if (subscriptionData) {
-        setSubscription(subscriptionData);
+        setSubscription((subscriptionData as any).subscription ?? null);
       }
 
     } catch (error) {
@@ -309,8 +312,8 @@ const VenterWallet = () => {
             Your Wallet
           </Text>
           {/* Minutes row (subscriber) */}
-          {subscription?.status === 'active' ? (() => {
-            const memberMins = balance?.member_minutes ?? balance?.minutes ?? 0;
+          {['active', 'trialing'].includes(subscription?.status) ? (() => {
+            const memberMins = availableMinutes ?? balance?.minutes ?? 0;
             const rolloverMins = balance?.rollover_minutes ?? 0;
             const total = Math.floor(memberMins + rolloverMins);
             return (
@@ -330,9 +333,9 @@ const VenterWallet = () => {
           })() : (
             <View style={{ alignItems: 'center', marginBottom: hp(2) }}>
               <Text style={styles.balanceTitle}>
-                {balance ? formatCurrency(balance.currency, balance.currencyCode) : '0.00'}
+                {Math.floor(availableMinutes ?? balance?.minutes ?? 0)}
               </Text>
-              <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: hp(1.5), fontFamily: fontFamilies.normal }}>available balance</Text>
+              <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: hp(1.5), fontFamily: fontFamilies.normal }}>minutes</Text>
             </View>
           )}
           <Button
