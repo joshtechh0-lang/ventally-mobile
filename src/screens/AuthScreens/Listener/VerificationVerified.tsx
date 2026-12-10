@@ -29,7 +29,7 @@ const VerificationVerified = () => {
   const role = user?.role || (user as any)?.user?.userType;
 
   const handleLetsStart = () => {
-      (navigation as any).navigate(routes.listenerHomeTab as any);
+      (navigation as any).navigate(routes.listenerTraining as any, { afterApproval: true });
 
     // if (role === 'venter') {
     //   (navigation as any).navigate(routes.venterHomeTab as any);

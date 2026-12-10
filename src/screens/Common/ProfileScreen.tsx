@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { View, StyleSheet, ScrollView, Alert, Text } from 'react-native';
 import { useNavigation , useFocusEffect } from '@react-navigation/native';
 import { useTranslationWithUpdate } from '../../hooks/useTranslationWithUpdate';
@@ -69,6 +70,11 @@ const ProfileScreen = () => {
     const userRole = user?.role || user?.userType;
 
     const [isLogoutModalVisible, setIsLogoutModalVisible] = useState(false);
+    const [showProfilePrompt, setShowProfilePrompt] = useState(false);
+    React.useEffect(() => {
+        AsyncStorage.getItem('ventally_profile_prompt_done').then(v => setShowProfilePrompt(v !== '1')).catch(() => {});
+    }, []);
+    const closeProfilePrompt = () => { setShowProfilePrompt(false); AsyncStorage.setItem('ventally_profile_prompt_done', '1').catch(() => {}); };
 
     const handleBack = () => {
         navigation.goBack();
@@ -160,6 +166,17 @@ const ProfileScreen = () => {
                         </Text>
                     </View>
                 </View>
+
+                {showProfilePrompt && (
+                    <View style={{ width: '90%', alignSelf: 'center', backgroundColor: 'rgba(99,179,237,0.15)', borderRadius: 16, padding: hp(1.8), marginBottom: hp(1.5) }}>
+                        <Text style={{ color: '#fff', fontSize: hp(1.8), fontFamily: fontFamilies.bold, marginBottom: hp(0.5) }}>Complete your profile</Text>
+                        <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: hp(1.5), fontFamily: fontFamilies.medium, marginBottom: hp(1.2) }}>Add a few optional details so we can match you better. You can skip any of them.</Text>
+                        <View style={{ flexDirection: 'row' }}>
+                            <Text onPress={() => { closeProfilePrompt(); navigation.navigate(routes.editProfile as never); }} style={{ color: '#63b3ed', fontSize: hp(1.6), fontFamily: fontFamilies.bold, marginRight: hp(3) }}>Add details</Text>
+                            <Text onPress={closeProfilePrompt} style={{ color: 'rgba(255,255,255,0.5)', fontSize: hp(1.6), fontFamily: fontFamilies.medium }}>Not now</Text>
+                        </View>
+                    </View>
+                )}
 
                 <SettingsContainer style={{ width: '90%', alignSelf: 'center' }}>
                     <SettingsItem

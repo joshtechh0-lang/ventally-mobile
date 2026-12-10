@@ -102,7 +102,13 @@ const NicknameScreen = () => {
                 }
 
                 // First-time signup path — unchanged.
-                navigation.navigate(routes.optionalQuestions as never);
+                // Optional profile questions now live in Edit Profile (not at sign-up).
+                const signUpRole = user?.role || (user as any)?.userType;
+                if (signUpRole === 'listener') {
+                    (navigation as any).navigate(routes.listenerTermsAndConditions);
+                } else {
+                    (navigation as any).navigate(routes.venterHomeTab);
+                }
             } else {
                 toastError({ text: response.error || 'Failed to save nickname', theme });
             }

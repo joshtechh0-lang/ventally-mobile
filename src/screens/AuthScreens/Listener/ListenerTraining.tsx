@@ -23,7 +23,7 @@ import { toastError } from '../../../utils/toast';
 const ListenerTraining = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const { accountTypeChanging } = (route.params as any) || {};
+  const { accountTypeChanging, afterApproval } = (route.params as any) || {};
   const { theme } = useTheme();
   const { t, i18n } = useTranslationWithUpdate();
   const [langKey, setLangKey] = React.useState(i18n.language);
@@ -277,7 +277,11 @@ const ListenerTraining = () => {
 
   const handleContinue = () => {
     if (isAllChecked || __DEV__) {
-      (navigation as any).navigate(routes.listenerPhoneNumber, { accountTypeChanging });
+      if (afterApproval) {
+        (navigation as any).navigate(routes.listenerHomeTab);
+      } else {
+        (navigation as any).navigate(routes.listenerPhoneNumber, { accountTypeChanging });
+      }
 
     } else {
       setShowError(true);

@@ -45,7 +45,7 @@ const ListenerTermsAndConditions = () => {
       toastError({ text: t('Common.pleaseCompleteAllFields'), theme });
       return;
     }
-    (navigation as any).navigate(routes.listenerTraining, { accountTypeChanging });
+    (navigation as any).navigate(routes.listenerPhoneNumber, { accountTypeChanging });
   };
 
   const TERM_SUMMARIES = [
