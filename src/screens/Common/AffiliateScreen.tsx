@@ -19,6 +19,7 @@ import HomeWrapper from '../../wrapper/HomeWrapper';
 import { ScreenHeader } from '../../components';
 import Button from '../../components/Button';
 import apiInstance from '../../api/apiInstance';
+import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { toastSuccess, toastError } from '../../utils/toast';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -129,6 +130,7 @@ const AffiliateScreen = () => {
 
   // Dropdown state for "Other Platforms" picker
   const [pickerVisible, setPickerVisible] = useState(false);
+  const [socialOpen, setSocialOpen] = useState(false);
   const [pickerTargetIndex, setPickerTargetIndex] = useState<number | null>(null);
 
   // ── Load profile to see if user already has a code, and check application status ──
@@ -413,6 +415,80 @@ const AffiliateScreen = () => {
       color: theme.primary,
     },
     // ── Social media ────────────────────────────────────────────────────
+    affTitle: {
+      fontFamily: fontFamilies.bold,
+      fontSize: hp(3.6),
+      color: '#FFFFFF',
+      marginBottom: hp(0.8),
+    },
+    affSub: {
+      fontFamily: fontFamilies.normal,
+      fontSize: hp(2),
+      color: 'rgba(255,255,255,0.7)',
+      lineHeight: hp(2.9),
+    },
+    fieldWrap: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: 'rgba(255,255,255,0.06)',
+      borderWidth: 1,
+      borderColor: 'rgba(255,255,255,0.22)',
+      borderRadius: hp(1.4),
+      paddingHorizontal: wp(3.5),
+      marginBottom: hp(1.8),
+    },
+    fieldWrapMulti: {
+      alignItems: 'flex-start',
+      paddingTop: hp(1.4),
+    },
+    fieldInput: {
+      flex: 1,
+      marginLeft: wp(3),
+      paddingVertical: hp(1.5),
+      fontFamily: fontFamilies.normal,
+      fontSize: hp(2),
+      color: '#FFFFFF',
+    },
+    fieldInputMulti: {
+      minHeight: hp(11),
+      paddingTop: 0,
+      textAlignVertical: 'top',
+    },
+    affLabel: {
+      fontFamily: fontFamilies.normal,
+      fontSize: hp(2),
+      color: '#FFFFFF',
+      marginBottom: hp(0.8),
+    },
+    socialRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: 'rgba(255,255,255,0.04)',
+      borderWidth: 1,
+      borderColor: 'rgba(255,255,255,0.18)',
+      borderRadius: hp(1.4),
+      paddingVertical: hp(1.6),
+      paddingHorizontal: wp(3.5),
+      marginTop: hp(0.5),
+      marginBottom: hp(1.8),
+    },
+    socialRowTitle: {
+      fontFamily: fontFamilies.semiBold,
+      fontSize: hp(2.1),
+      color: '#FFFFFF',
+    },
+    socialRowSub: {
+      fontFamily: fontFamilies.normal,
+      fontSize: hp(1.7),
+      color: 'rgba(255,255,255,0.55)',
+    },
+    submitNote: {
+      fontFamily: fontFamilies.normal,
+      fontSize: hp(1.7),
+      color: 'rgba(255,255,255,0.7)',
+      textAlign: 'center',
+      marginTop: hp(1.2),
+    },
     sectionDivider: {
       height: 1,
       backgroundColor: theme.white + '12',
@@ -801,63 +877,77 @@ const AffiliateScreen = () => {
           /* ─── APPLICATION FORM ──────────────────────────────────────── */
           <>
             <View style={s.section}>
-              <Text style={s.sectionTitle}>Become an Affiliate</Text>
-              <Text style={s.hint}>
-                Earn commissions by referring new users to Ventally. Fill out the form
-                below and our team will review your application.
-              </Text>
+              <Text style={s.affTitle}>Become an affiliate</Text>
+              <Text style={s.affSub}>Earn commissions by referring new users to Ventally.</Text>
             </View>
 
             <View style={s.section}>
-              <Text style={s.inputLabel}>Full Name *</Text>
-              <TextInput
-                style={s.input}
-                placeholder="Your name"
-                placeholderTextColor={theme.white + '40'}
-                value={form.name}
-                onChangeText={v => setForm(f => ({ ...f, name: v }))}
-                autoCapitalize="words"
-              />
+              <Text style={s.affLabel}>Full name *</Text>
+              <View style={s.fieldWrap}>
+                <FieldIcon name="user" size={hp(2.8)} />
+                <TextInput
+                  style={s.fieldInput}
+                  placeholder="Your name"
+                  placeholderTextColor={'rgba(255,255,255,0.45)'}
+                  value={form.name}
+                  onChangeText={v => setForm(f => ({ ...f, name: v }))}
+                  autoCapitalize="words"
+                />
+              </View>
 
-              <Text style={s.inputLabel}>Email Address *</Text>
-              <TextInput
-                style={s.input}
-                placeholder="your@email.com"
-                placeholderTextColor={theme.white + '40'}
-                value={form.email}
-                onChangeText={v => setForm(f => ({ ...f, email: v }))}
-                keyboardType="email-address"
-                autoCapitalize="none"
-              />
+              <Text style={s.affLabel}>Email address *</Text>
+              <View style={s.fieldWrap}>
+                <FieldIcon name="mail" size={hp(2.8)} />
+                <TextInput
+                  style={s.fieldInput}
+                  placeholder="you@example.com"
+                  placeholderTextColor={'rgba(255,255,255,0.45)'}
+                  value={form.email}
+                  onChangeText={v => setForm(f => ({ ...f, email: v }))}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
+              </View>
 
-              <Text style={s.inputLabel}>Website (optional)</Text>
-              <TextInput
-                style={s.input}
-                placeholder="https://yourwebsite.com"
-                placeholderTextColor={theme.white + '40'}
-                value={form.website}
-                onChangeText={v => setForm(f => ({ ...f, website: v }))}
-                autoCapitalize="none"
-                keyboardType="url"
-              />
+              <Text style={s.affLabel}>Website (optional)</Text>
+              <View style={s.fieldWrap}>
+                <FieldIcon name="link" size={hp(2.8)} />
+                <TextInput
+                  style={s.fieldInput}
+                  placeholder="https://"
+                  placeholderTextColor={'rgba(255,255,255,0.45)'}
+                  value={form.website}
+                  onChangeText={v => setForm(f => ({ ...f, website: v }))}
+                  autoCapitalize="none"
+                  keyboardType="url"
+                />
+              </View>
 
-              <Text style={s.inputLabel}>Why do you want to become an affiliate? *</Text>
-              <TextInput
-                style={[s.input, s.inputMultiline]}
-                placeholder="Tell us about your audience and how you'd promote Ventally…"
-                placeholderTextColor={theme.white + '40'}
-                value={form.reason}
-                onChangeText={v => setForm(f => ({ ...f, reason: v }))}
-                multiline
-                numberOfLines={4}
-              />
+              <Text style={s.affLabel}>How would you promote Ventally? *</Text>
+              <View style={[s.fieldWrap, s.fieldWrapMulti]}>
+                <FieldIcon name="message" size={hp(2.8)} />
+                <TextInput
+                  style={[s.fieldInput, s.fieldInputMulti]}
+                  placeholder="Tell us about your audience and why you'd like to join."
+                  placeholderTextColor={'rgba(255,255,255,0.45)'}
+                  value={form.reason}
+                  onChangeText={v => setForm(f => ({ ...f, reason: v }))}
+                  multiline
+                  numberOfLines={4}
+                />
+              </View>
 
               {/* ── Social Media Platforms ───────────────────────────── */}
-              <View style={s.sectionDivider} />
-              <Text style={[s.sectionTitle, { marginBottom: hp(0.5) }]}>Social Media</Text>
-              <Text style={[s.hint, { marginBottom: hp(2) }]}>
-                Optional — share your profile links so we can see your reach.
-              </Text>
+              <TouchableOpacity style={s.socialRow} onPress={() => setSocialOpen(o => !o)} activeOpacity={0.8}>
+                <FieldIcon name="link" size={hp(2.8)} />
+                <View style={{ flex: 1, marginLeft: wp(3) }}>
+                  <Text style={s.socialRowTitle}>Social profiles</Text>
+                  <Text style={s.socialRowSub}>Optional</Text>
+                </View>
+                <Text style={{ color: '#FFFFFF', fontSize: hp(3) }}>{socialOpen ? '−' : '+'}</Text>
+              </TouchableOpacity>
+              {socialOpen && (
+              <>
 
               {/* Fixed platforms */}
               {[
@@ -928,14 +1018,17 @@ const AffiliateScreen = () => {
                   <Text style={s.addPlatformText}>Add platform</Text>
                 </TouchableOpacity>
               </View>
+              </>
+              )}
 
               <Button
-                title="Submit Application"
+                title="Submit application"
                 onPress={handleApply}
                 disabled={submitting}
                 loading={submitting}
                 glassStyles={{ marginTop: hp(2.5) }}
               />
+              <Text style={s.submitNote}>Our team will review your application.</Text>
 
               {/* Platform picker modal */}
               {pickerVisible && <Modal
@@ -986,6 +1079,19 @@ const AffiliateScreen = () => {
 
       </ScrollView>
     </HomeWrapper>
+  );
+};
+
+// Small line icons for the application form fields
+const FieldIcon = ({ name, size }: { name: 'user' | 'mail' | 'link' | 'message'; size: number }) => {
+  const p = { stroke: 'rgba(255,255,255,0.75)', strokeWidth: 1.6, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      {name === 'user' && (<><Circle cx={12} cy={8} r={3.6} {...p} /><Path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5" {...p} /></>)}
+      {name === 'mail' && (<><Rect x={3} y={5.5} width={18} height={13} rx={2.5} {...p} /><Path d="M3.5 7l8.5 6 8.5-6" {...p} /></>)}
+      {name === 'link' && (<><Path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" {...p} /><Path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1" {...p} /></>)}
+      {name === 'message' && (<><Path d="M4 5.5h16a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H10l-4.5 3.5V17H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z" {...p} /><Path d="M8 10h8M8 13h5" {...p} /></>)}
+    </Svg>
   );
 };
 

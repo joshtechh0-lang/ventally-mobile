@@ -7,7 +7,9 @@ import {
   ActivityIndicator,
   TouchableOpacity,
   Alert,
+  ScrollView,
 } from 'react-native';
+import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { WebView, WebViewNavigation } from 'react-native-webview';
 import { useNavigation } from '@react-navigation/native';
 import { hp, wp } from '../../utils/size';
@@ -41,6 +43,69 @@ function formatCommunityType(type: string | null): string {
   if (!type) return 'Community Member';
   return COMMUNITY_LABELS[type.toLowerCase()] ?? type;
 }
+
+// ---------------------------------------------------------------------------
+// "Who qualifies" tiles (icon + label), drawn with react-native-svg
+// ---------------------------------------------------------------------------
+type QualifierIcon = 'student' | 'teacher' | 'military' | 'veteran' | 'healthcare' | 'nonprofit';
+
+const QUALIFIERS: { key: QualifierIcon; label: string }[] = [
+  { key: 'student', label: 'Students' },
+  { key: 'teacher', label: 'Teachers & educators' },
+  { key: 'military', label: 'Active military' },
+  { key: 'veteran', label: 'Veterans' },
+  { key: 'healthcare', label: 'Healthcare workers' },
+  { key: 'nonprofit', label: 'Nonprofit employees' },
+];
+
+const QualifierGlyph = ({ name, size }: { name: QualifierIcon; size: number }) => {
+  const p = { stroke: '#FFFFFF', strokeWidth: 1.6, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      {name === 'student' && (
+        <>
+          <Path d="M2 9l10-5 10 5-10 5-10-5z" {...p} />
+          <Path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5" {...p} />
+          <Path d="M22 9v6" {...p} />
+        </>
+      )}
+      {name === 'teacher' && (
+        <>
+          <Path d="M12 6.5C10.5 5.3 8.2 4.8 4 5v13c4.2-.2 6.5.3 8 1.5 1.5-1.2 3.8-1.7 8-1.5V5c-4.2-.2-6.5.3-8 1.5z" {...p} />
+          <Path d="M12 6.5v13" {...p} />
+        </>
+      )}
+      {name === 'military' && (
+        <>
+          <Path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6l7-3z" {...p} />
+          <Path d="M12 8.5l1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3L12 8.5z" {...p} />
+        </>
+      )}
+      {name === 'veteran' && (
+        <>
+          <Circle cx={12} cy={9} r={5.5} {...p} />
+          <Path d="M8.6 13.6L7 21l5-2.5 5 2.5-1.6-7.4" {...p} />
+          <Path d="M12 6.6l.8 1.7 1.8.2-1.3 1.2.4 1.8-1.7-.9-1.7.9.4-1.8-1.3-1.2 1.8-.2.8-1.7z" {...p} />
+        </>
+      )}
+      {name === 'healthcare' && (
+        <>
+          <Rect x={3.5} y={3.5} width={17} height={17} rx={3.5} {...p} />
+          <Path d="M12 8v8M8 12h8" {...p} />
+        </>
+      )}
+      {name === 'nonprofit' && (
+        <>
+          <Circle cx={12} cy={8.5} r={2.6} {...p} />
+          <Circle cx={5.5} cy={10} r={2} {...p} />
+          <Circle cx={18.5} cy={10} r={2} {...p} />
+          <Path d="M7.5 19c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5" {...p} />
+          <Path d="M2 18c0-2 1.3-3.5 3.5-3.5M22 18c0-2-1.3-3.5-3.5-3.5" {...p} />
+        </>
+      )}
+    </Svg>
+  );
+};
 
 const VerifyPassScreen = () => {
   const { theme } = useTheme();
@@ -229,6 +294,85 @@ const VerifyPassScreen = () => {
       textAlign: 'center',
       marginTop: hp(1),
     },
+    // Community Discount layout (glass cards)
+    scrollContent: {
+      paddingHorizontal: wp(5),
+      paddingTop: hp(2),
+      paddingBottom: hp(6),
+    },
+    heroCard: {
+      backgroundColor: 'rgba(255,255,255,0.07)',
+      borderWidth: 1,
+      borderColor: 'rgba(255,255,255,0.18)',
+      borderRadius: wp(5),
+      paddingVertical: hp(3.5),
+      paddingHorizontal: wp(5),
+      alignItems: 'center',
+      marginBottom: hp(3),
+    },
+    heroValue: {
+      fontFamily: fontFamilies.bold,
+      fontSize: hp(8),
+      color: '#FFFFFF',
+      lineHeight: hp(9),
+    },
+    heroSub: {
+      fontFamily: fontFamilies.regular,
+      fontSize: hp(2.6),
+      color: '#FFFFFF',
+      marginTop: hp(0.5),
+    },
+    heroDivider: {
+      alignSelf: 'stretch',
+      height: 1,
+      backgroundColor: 'rgba(255,255,255,0.15)',
+      marginVertical: hp(2),
+    },
+    heroBody: {
+      fontFamily: fontFamilies.regular,
+      fontSize: hp(2),
+      color: 'rgba(255,255,255,0.8)',
+      textAlign: 'center',
+      lineHeight: hp(3),
+    },
+    sectionTitle: {
+      fontFamily: fontFamilies.bold,
+      fontSize: hp(2.8),
+      color: '#FFFFFF',
+      marginBottom: hp(1.5),
+    },
+    tileGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      marginBottom: hp(3),
+    },
+    tile: {
+      width: '48.5%',
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: 'rgba(255,255,255,0.06)',
+      borderWidth: 1,
+      borderColor: 'rgba(255,255,255,0.15)',
+      borderRadius: wp(3.5),
+      paddingVertical: hp(1.8),
+      paddingHorizontal: wp(3),
+      marginBottom: hp(1.2),
+    },
+    tileLabel: {
+      flex: 1,
+      marginLeft: wp(3),
+      fontFamily: fontFamilies.regular,
+      fontSize: hp(1.9),
+      color: '#FFFFFF',
+    },
+    howBody: {
+      fontFamily: fontFamilies.regular,
+      fontSize: hp(2),
+      color: 'rgba(255,255,255,0.8)',
+      lineHeight: hp(3),
+      marginBottom: hp(3),
+    },
     // WebView modal
     modalContainer: {
       flex: 1,
@@ -281,8 +425,8 @@ const VerifyPassScreen = () => {
     <HomeWrapper>
       <ScreenHeader onBackPress={() => navigation.goBack()} title="Community Discount" />
 
-      <View style={styles.content}>
-        {/* Status card */}
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {/* Status / hero card */}
         {isVerified ? (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Verification Status</Text>
@@ -302,37 +446,30 @@ const VerifyPassScreen = () => {
             </View>
           </View>
         ) : (
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>Community Discount — 20% Off</Text>
-            <Text style={styles.cardBody}>
-              Verify your community status to unlock a 20% discount on all Ventally sessions.
-              Qualifying communities:
-            </Text>
-            {['Students', 'Teachers & Educators', 'Active Military', 'Veterans', 'Healthcare Workers', 'Non-Profit Employees'].map(
-              (item) => (
-                <View key={item} style={styles.benefitRow}>
-                  <Text style={styles.benefitBullet}>•</Text>
-                  <Text style={styles.benefitText}>{item}</Text>
-                </View>
-              ),
-            )}
+          <View style={styles.heroCard}>
+            <Text style={styles.heroValue}>20% off</Text>
+            <Text style={styles.heroSub}>All Ventally sessions</Text>
+            <View style={styles.heroDivider} />
+            <Text style={styles.heroBody}>Verify your community status to unlock your discount.</Text>
           </View>
         )}
 
-        {/* How it works card (always visible) */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>How It Works</Text>
-          {[
-            'Tap "Verify My Status" below.',
-            'Complete the short verification form in the secure window.',
-            'Return here — your discount is applied automatically.',
-          ].map((step, i) => (
-            <View key={i} style={styles.benefitRow}>
-              <Text style={styles.benefitBullet}>{i + 1}.</Text>
-              <Text style={styles.benefitText}>{step}</Text>
+        {/* Who qualifies */}
+        <Text style={styles.sectionTitle}>Who qualifies</Text>
+        <View style={styles.tileGrid}>
+          {QUALIFIERS.map((q) => (
+            <View key={q.key} style={styles.tile}>
+              <QualifierGlyph name={q.key} size={hp(3.6)} />
+              <Text style={styles.tileLabel}>{q.label}</Text>
             </View>
           ))}
         </View>
+
+        {/* How it works */}
+        <Text style={styles.sectionTitle}>How it works</Text>
+        <Text style={styles.howBody}>
+          Complete the secure verification form. Your discount is applied automatically once verified.
+        </Text>
 
         {/* Error — only show after a verification attempt, not on initial status load */}
         {!!error && !webviewVisible && !confirming && hasAttempted && (
@@ -341,12 +478,12 @@ const VerifyPassScreen = () => {
 
         {/* CTA */}
         <Button
-          title={confirming ? '' : isVerified ? 'Done' : 'Verify My Status'}
+          title={confirming ? '' : isVerified ? 'Done' : 'Verify my status'}
           onPress={isVerified ? () => navigation.goBack() : handleStartVerification}
           disabled={loading || confirming}
           loading={confirming}
         />
-      </View>
+      </ScrollView>
 
       {/* VerifyPass WebView Modal */}
       <Modal
