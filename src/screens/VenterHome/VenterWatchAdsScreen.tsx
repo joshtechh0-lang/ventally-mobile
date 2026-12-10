@@ -140,7 +140,12 @@ const VenterWatchAdsScreen = () => {
   const allDone = adsWatched >= AD_COUNT || claimedToday;
 
   useEffect(() => {
-    Promise.all([getStoredProgress(), isClaimedToday()]).then(([n, claimed]) => {
+    const serverClaimed = apiInstance.get('ads/status')
+      .then((r: any) => !!r?.data?.claimedToday)
+      .catch(() => false);
+    Promise.all([getStoredProgress(), isClaimedToday(), serverClaimed]).then(async ([n, localClaimed, srvClaimed]) => {
+      const claimed = localClaimed || srvClaimed;
+      if (srvClaimed && !localClaimed) await markClaimedToday();
       setClaimedToday(claimed);
       setAdsWatched(claimed ? AD_COUNT : n);
       setLoaded(true);
@@ -184,7 +189,7 @@ const VenterWatchAdsScreen = () => {
   const claimReward = async (type: RewardType) => {
     setClaiming(true);
     try {
-      await apiInstance.post('payments/ad-reward', { rewardType: type });
+      await apiInstance.post('ads/claim-reward', { rewardType: type });
       await markClaimedToday();
       await saveProgress(AD_COUNT);
       setClaimedToday(true);
