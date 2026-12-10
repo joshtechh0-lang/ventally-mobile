@@ -197,7 +197,7 @@ const ProfileScreen = () => {
                     <SettingsItem
                         type='info'
                         style={styles.item}
-                        title={t('Profile.referFriend') || "Refer a Friend 🎁"}
+                        title={t('Profile.referFriend') || "Refer a Friend"}
                         leftIcon={star}
                         onPress={() => navigation.navigate(routes.referral as never)}
                     />
