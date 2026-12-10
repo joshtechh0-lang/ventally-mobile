@@ -54,6 +54,7 @@ import ListenerGuidelines from "../screens/Common/ListenerGuidelines";
 import DeleteAccountScreen from "../screens/Common/DeleteAccountScreen";
 import ChoosePlanScreen from '../screens/AuthScreens/ChoosePlanScreen';
 import EditProfileScreen from "../screens/Common/EditProfileScreen";
+import ListenerTraining from "../screens/AuthScreens/Listener/ListenerTraining";
 import NeedMoreSupportCrisisScreen from "../screens/Common/NeedMoreSupportCrisisScreen";
 // import UpdateEmail from "../screens/Common/UpdateEmail";
 import PasswordChangeOTP from "../screens/Common/PasswordChangeOTP";
@@ -341,6 +342,7 @@ export const MainNavigator = () => {
             <MyStack.Screen name={routes.listenerGuidelines} component={ListenerGuidelines} />
             <MyStack.Screen name={routes.deleteAccount} component={DeleteAccountScreen} />
             <MyStack.Screen name={routes.editProfile} component={EditProfileScreen} />
+            <MyStack.Screen name={routes.listenerTraining} component={ListenerTraining} />
             {/* <MyStack.Screen name={routes.changeEmail} component={UpdateEmail} /> */}
             <MyStack.Screen name={routes.passwordChangeOTP} component={PasswordChangeOTP} />
             <MyStack.Screen name={routes.updateCredential} component={UpdateCredential} />

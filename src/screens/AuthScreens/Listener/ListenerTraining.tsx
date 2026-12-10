@@ -12,6 +12,7 @@ import AccordionItem from '../../../components/AccordionItem';
 import { listenerTopImage } from '../../../assets/images';
 import { moduleIcon, timeIcon } from '../../../assets/icons';
 import { routes } from '../../../navigation/routes';
+import apiInstance from '../../../api/apiInstance';
 import AuthStepsHeader from '../../../components/AuthStepsHeader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getBackgroundImage } from '../../../utils/backgrounds';
@@ -278,6 +279,7 @@ const ListenerTraining = () => {
   const handleContinue = () => {
     if (isAllChecked || __DEV__) {
       if (afterApproval) {
+        apiInstance.put('auth/profile', { listenerTrainingCompleted: true }).catch(() => {});
         (navigation as any).navigate(routes.listenerHomeTab);
       } else {
         (navigation as any).navigate(routes.listenerPhoneNumber, { accountTypeChanging });

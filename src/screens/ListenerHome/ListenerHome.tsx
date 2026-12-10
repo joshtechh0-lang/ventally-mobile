@@ -99,6 +99,9 @@ const ListenerHome = () => {
     apiInstance.get('auth/profile').then((res: any) => {
       const status = res?.data?.user?.verificationDocumentStatus ?? res?.data?.user?.verificationStatus;
       if (status) setVerificationStatus(status);
+      if (res?.data?.user?.listenerTrainingCompleted === false && ['approved', 'verified'].includes(String(status).toLowerCase())) {
+        (navigation as any).navigate(routes.listenerTraining, { afterApproval: true });
+      }
     }).catch(() => {});
   }, []);
 
