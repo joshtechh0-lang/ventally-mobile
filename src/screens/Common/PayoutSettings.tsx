@@ -187,9 +187,14 @@ const PayoutSettings = () => {
             <View style={styles.item}>
                 <View style={styles.leftColumn}>
                     <Text style={styles.title}>{item.amount?.toFixed(2)}</Text>
-                    <Text style={styles.date}>
-                        {formatDateDayTime(item.processedAt || item.createdAt)}
-                    </Text>
+                    <View style={{ alignItems: 'flex-end' }}>
+                        <Text style={styles.date}>
+                            {formatDateDayTime(item.processedAt || item.createdAt)}
+                        </Text>
+                        <View style={[styles.statusBadge, { backgroundColor: statusColor + '25', alignSelf: 'flex-end' }]}>
+                            <Text style={[styles.statusText, { color: statusColor }]}>{item.status}</Text>
+                        </View>
+                    </View>
 
                 </View>
             </View>
