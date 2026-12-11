@@ -501,7 +501,7 @@ const ListenerHome = () => {
           <GlassWrapper bordered>
             <View style={styles.earningsContent}>
               <Text style={styles.earningsAmount}>
-                {earningsSummary?.availableBalance || '0.00'}
+                ${Number(earningsSummary?.availableBalance ?? 0).toFixed(2)}
               </Text>
               <Text style={styles.earningsLabel}>{t('Listener.home.earningsThisMonth')}</Text>
             </View>
