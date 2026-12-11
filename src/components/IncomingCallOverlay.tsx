@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Vibration, View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { Vibration, View, Text, TouchableOpacity, StyleSheet, Platform, Modal, Image } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { fontFamilies } from '../utils/fontFamilies';
 import { hp } from '../utils/size';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../store';
@@ -9,7 +12,6 @@ import { routes } from '../navigation/routes';
 import apiInstance from '../api/apiInstance';
 import { sessionStarted, chatSessionStarted, setAgoraCallData } from '../store/slices/callSlice';
 import { setSessionInfo } from '../store/slices/sessionSlice';
-import GlassModal from './shared/GlassModal';
 import { callIcon, messagesIcon } from '../assets/icons';
 import { stopForegroundSessionLoop } from '../hooks/UseNotifications';
 
@@ -19,6 +21,7 @@ export const IncomingCallOverlay = () => {
   const isVenter = useSelector((state: RootState) => state.user.isVenter);
   const [visible, setVisible] = useState(false);
   const [minimized, setMinimized] = useState(false);
+  const insets = useSafeAreaInsets();
 
   const currentRequest = requests.find(r => r.type === 'call') || requests[0];
 
@@ -178,45 +181,101 @@ export const IncomingCallOverlay = () => {
     );
   }
 
-  // Full overlay — GlassModal with minimize button as headerRight and payout rate as children
+  // Full overlay — bottom sheet. Tapping the handle minimizes it to the banner.
   return (
-    <GlassModal
+    <Modal
       visible={visible}
-      onClose={handleDecline}
-      dismissOnOverlayPress={false}
-      icon={isCall ? callIcon : messagesIcon}
-      title={isCall ? 'Incoming Voice Session' : 'Incoming Chat Session'}
-      subtitle={callerName}
-      showButtons={true}
-      showVerticalButtons={false}
-      primaryButtonText="Accept"
-      secondaryButtonText="Decline"
-      onPrimaryPress={handleAccept}
-      onSecondaryPress={handleDecline}
-      headerRight={
-        <TouchableOpacity
-          onPress={handleMinimize}
-          style={styles.minimizeBtn}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.minimizeBtnText}>–</Text>
-        </TouchableOpacity>
-      }
+      transparent
+      animationType="slide"
+      statusBarTranslucent
+      onRequestClose={handleDecline}
     >
-      <View style={{ alignItems: 'center', marginTop: -4, marginBottom: 4 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(76,175,80,0.15)', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, borderWidth: 0.5, borderColor: 'rgba(76,175,80,0.4)' }}>
-          <Text style={{ color: '#4CAF50', fontSize: 13, fontWeight: '600' }}>💰 You earn {rateDisplay}</Text>
-        </View>
+      <View style={styles.sheetBackdrop}>
+        <LinearGradient
+          colors={['#06394C', '#031C26']}
+          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}
+        >
+          <TouchableOpacity
+            onPress={handleMinimize}
+            activeOpacity={0.7}
+            style={styles.handleHit}
+            hitSlop={{ top: 12, bottom: 12, left: 40, right: 40 }}
+          >
+            <View style={styles.handle} />
+          </TouchableOpacity>
+
+          <Image source={isCall ? callIcon : messagesIcon} style={styles.sheetIcon} />
+          <Text style={styles.sheetTitle}>
+            {isCall ? 'Incoming voice request' : 'Incoming text request'}
+          </Text>
+          <Text style={styles.sheetSubtitle}>A venter is ready to connect.</Text>
+
+          <View style={styles.rateCard}>
+            <View style={styles.rateLeft}>
+              <Text style={styles.rateLabel}>Your rate</Text>
+              <Text style={styles.rateHint}>Paid for time in session</Text>
+            </View>
+            <View style={styles.rateDivider} />
+            <Text style={styles.rateValue} numberOfLines={1} adjustsFontSizeToFit>{rateDisplay}</Text>
+          </View>
+
+          <TouchableOpacity style={styles.acceptBtn} onPress={handleAccept} activeOpacity={0.85}>
+            <Text style={styles.acceptText}>Accept request</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.declineBtn} onPress={handleDecline} activeOpacity={0.8}>
+            <Text style={styles.declineText}>Decline</Text>
+          </TouchableOpacity>
+        </LinearGradient>
       </View>
-    </GlassModal>
+    </Modal>
   );
 };
+
+const styles_sheet = {
+  sheetBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
+  sheet: {
+    borderTopLeftRadius: 38,
+    borderTopRightRadius: 38,
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderColor: 'rgba(255,255,255,0.14)',
+    paddingHorizontal: 17,
+    paddingTop: 10,
+    alignItems: 'center',
+  },
+  handleHit: { paddingVertical: 6, marginBottom: 18 },
+  handle: { width: 46, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.4)' },
+  sheetIcon: { width: 40, height: 40, tintColor: '#ffffff', resizeMode: 'contain', marginBottom: 14 },
+  sheetTitle: { fontFamily: fontFamilies.bold, fontSize: 25, color: '#ffffff', textAlign: 'center', marginBottom: 6 },
+  sheetSubtitle: { fontFamily: fontFamilies.normal, fontSize: 17, color: 'rgba(255,255,255,0.75)', textAlign: 'center', marginBottom: 22 },
+  rateCard: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+    marginBottom: 22,
+  },
+  rateLeft: { flex: 1 },
+  rateLabel: { fontFamily: fontFamilies.bold, fontSize: 18, color: '#ffffff', marginBottom: 2 },
+  rateHint: { fontFamily: fontFamilies.normal, fontSize: 14, color: 'rgba(255,255,255,0.65)' },
+  rateDivider: { width: 1, alignSelf: 'stretch', backgroundColor: 'rgba(255,255,255,0.3)', marginHorizontal: 14 },
+  rateValue: { fontFamily: fontFamilies.bold, fontSize: 24, color: '#ffffff', maxWidth: '45%' },
+  acceptBtn: { width: '100%', height: 58, borderRadius: 28, backgroundColor: '#B8F5D0', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  acceptText: { fontFamily: fontFamilies.bold, fontSize: 19, color: '#000000' },
+  declineBtn: { width: '100%', height: 56, borderRadius: 28, borderWidth: 1.5, borderColor: '#ffffff', alignItems: 'center', justifyContent: 'center' },
+  declineText: { fontFamily: fontFamilies.bold, fontSize: 19, color: '#ffffff' },
+} as const;
 
 const BANNER_HEIGHT = 64;
 const BANNER_TOP = Platform.OS === 'ios' ? 50 : 36;
 
 const styles = StyleSheet.create({
+  ...(styles_sheet as any),
   bannerContainer: {
     position: 'absolute',
     top: 0,
