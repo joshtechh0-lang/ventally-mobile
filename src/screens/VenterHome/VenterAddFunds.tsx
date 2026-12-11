@@ -1,3 +1,4 @@
+import LinearGradient from 'react-native-linear-gradient';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
     View,
@@ -298,9 +299,9 @@ const VenterAddFunds = () => {
             color: 'rgba(255,255,255,0.75)',
             marginBottom: hp(0.6),
         },
-        modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+        modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
         modalSheet: {
-            backgroundColor: '#1a1a2e',
+            overflow: 'hidden',
             borderTopLeftRadius: hp(3),
             borderTopRightRadius: hp(3),
             padding: hp(3),
@@ -321,17 +322,17 @@ const VenterAddFunds = () => {
             marginBottom: hp(3),
         },
         modalBtn: {
-            backgroundColor: 'rgba(124,58,237,0.8)',
+            backgroundColor: '#B8F5D0',
             borderRadius: hp(999),
             paddingVertical: hp(1.9),
             alignItems: 'center',
             marginBottom: hp(1.5),
         },
-        modalBtnText: { fontFamily: fontFamilies.semiBold, fontSize: hp(1.85), color: theme.white },
+        modalBtnText: { fontFamily: fontFamilies.bold, fontSize: hp(1.85), color: '#000' },
         modalCancelText: {
             fontFamily: fontFamilies.normal,
             fontSize: hp(1.65),
-            color: 'rgba(255,255,255,0.4)',
+            color: 'rgba(255,255,255,0.6)',
             textAlign: 'center',
         },
         // Ads view styles
@@ -654,7 +655,7 @@ const VenterAddFunds = () => {
                 onRequestClose={() => setShowCardModal(false)}
             >
                 <View style={s.modalOverlay}>
-                    <View style={s.modalSheet}>
+                    <LinearGradient colors={['#06394C', '#031C26']} style={s.modalSheet}>
                         <Text style={s.modalTitle}>Add a payment method</Text>
                         <Text style={s.modalSubtitle}>
                             Save a card to start pay-as-you-go sessions.{'\n'}
@@ -666,7 +667,7 @@ const VenterAddFunds = () => {
                         <TouchableOpacity onPress={() => setShowCardModal(false)}>
                             <Text style={s.modalCancelText}>Not now</Text>
                         </TouchableOpacity>
-                    </View>
+                    </LinearGradient>
                 </View>
             </Modal>
         </HomeWrapper>
