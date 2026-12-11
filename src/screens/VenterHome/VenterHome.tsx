@@ -10,7 +10,8 @@ import { fontFamilies } from '../../utils/fontFamilies';
 import { useTheme } from '../../theme';
 import GlassWrapper from '../../components/GlassWrapper';
 import Button from '../../components/Button';
-import { chatIcon, microphoneIcon, happyIcon, neutralIcon, sadIcon, axiousIcon, logoWithText, settingIcon, notification, backIcon, callIcon, chatMessages, chevronIcon, madIcon } from '../../assets/icons';
+import { chatIcon, microphoneIcon, happyIcon, neutralIcon, sadIcon, axiousIcon, logoWithText, settingIcon, notification, backIcon, callIcon, chatMessages, chevronIcon, madIcon, timeIcon } from '../../assets/icons';
+import Svg, { Path } from 'react-native-svg';
 import HomeWrapper from '../../wrapper/HomeWrapper';
 import GlassView from '../../components/GlassWrapper';
 import GlassModal from '../../components/shared/GlassModal';
@@ -96,6 +97,7 @@ const VenterHome = () => {
   const [showVenterWalkthrough, setShowVenterWalkthrough] = useState(false);
   const [walletMinutes, setWalletMinutes] = useState<number | null>(null);
   const [walletBalance, setWalletBalance] = useState<any>(null);
+  const [availableMins, setAvailableMins] = useState<number>(0);
   const [activeSubscription, setActiveSubscription] = useState<any>(null);
   const dispatch = useDispatch()
   const { getSubscription, getBalance } = useWallet();
@@ -107,6 +109,7 @@ const VenterHome = () => {
       const minutes = balanceData?.minutes ?? 0;
       setWalletMinutes(minutes);
       setWalletBalance(balanceData);
+      setAvailableMins(Number(res?.availableMinutes ?? res?.data?.availableMinutes ?? 0) || 0);
       if (minutes < 5 && (balanceData?.currency ?? 0) <= 0 && !balanceData?.hasPaymentMethod) {
         // only show low balance modal if no other funding path exists
       }
@@ -619,35 +622,41 @@ const handleChat = async () => {
             <Text style={{ color: 'rgba(255,255,255,0.55)', fontSize: hp(1.4), fontFamily: fontFamilies.normal }}>24/7</Text>
           </View>
 
-          {/* SUBSCRIBER state */}
-          {activeSubscription?.status === 'active' ? (() => {
+          {/* Minutes available (all users) */}
+          {(() => {
+            const isMember = activeSubscription?.status === 'active';
             const memberMins = walletBalance?.member_minutes ?? walletMinutes ?? 0;
             const rolloverMins = walletBalance?.rollover_minutes ?? 0;
-            const totalMins = Math.floor(memberMins + rolloverMins);
+            const totalMins = isMember
+              ? Math.floor(memberMins + rolloverMins)
+              : Math.floor(Math.max(walletMinutes ?? 0, availableMins));
+            const adMins = walletBalance?.ad_minutes ?? 0;
+            const sub = isMember
+              ? (rolloverMins > 0 ? `${memberMins} monthly minutes + ${rolloverMins} rolled over` : `${memberMins} monthly minutes`)
+              : (adMins > 0 ? `${adMins} free minutes from ads` : 'Watch ads or subscribe to add minutes');
+            return (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(3), backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: hp(2), paddingVertical: hp(1.8), paddingHorizontal: wp(4), marginBottom: hp(1.5), borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
+                <Image source={timeIcon} style={{ width: hp(4), height: hp(4), resizeMode: 'contain' }} />
+                <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: 'rgba(255,255,255,0.25)' }} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: hp(1.7), fontFamily: fontFamilies.normal }}>
+                    {isMember ? 'Member balance' : 'Minutes balance'}
+                  </Text>
+                  <Text style={{ color: theme.white, fontSize: hp(2.8), fontFamily: fontFamilies.bold, marginTop: hp(0.2) }}>
+                    {totalMins} minutes available
+                  </Text>
+                  <Text style={{ color: 'rgba(255,255,255,0.55)', fontSize: hp(1.6), fontFamily: fontFamilies.normal, marginTop: hp(0.2) }}>
+                    {sub}
+                  </Text>
+                </View>
+              </View>
+            );
+          })()}
+
+          {/* SUBSCRIBER state */}
+          {activeSubscription?.status === 'active' ? (() => {
             return (
               <View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(3), backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: hp(2), padding: hp(1.8), marginBottom: hp(1.5), borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.1)' }}>
-                  <Text style={{ fontSize: hp(2.5) }}>⏱</Text>
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ color: 'rgba(255,255,255,0.95)', fontSize: hp(1.9), fontFamily: fontFamilies.bold }}>
-                      {totalMins} minutes available
-                    </Text>
-                    {rolloverMins > 0 ? (
-                      <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: hp(1.4), fontFamily: fontFamilies.normal, marginTop: hp(0.3) }}>
-                        {memberMins} new this month + {rolloverMins} rolled over
-                      </Text>
-                    ) : (
-                      <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: hp(1.4), fontFamily: fontFamilies.normal, marginTop: hp(0.3) }}>
-                        Member minutes · 🔄 unused roll over
-                      </Text>
-                    )}
-                    {totalMins === 0 && (
-                      <Text style={{ color: 'rgba(255,180,50,0.85)', fontSize: hp(1.4), fontFamily: fontFamilies.normal, marginTop: hp(0.3) }}>
-                        Refills next month · pay-as-you-go available
-                      </Text>
-                    )}
-                  </View>
-                </View>
                 <View style={styles.ventButtons}>
                   <Button title="Start voice" onPress={handleCall} glassStyles={styles.ventButton} leftIcon={callIcon} borderedGlassButton disabled={loadingStartCall || loadingStartChat} loading={loadingStartCall} />
                   <Button title="Start chat" onPress={handleChat} glassStyles={styles.ventButton} leftIcon={chatMessages} borderedGlassButton disabled={loadingStartCall || loadingStartChat} loading={loadingStartChat} />
@@ -847,57 +856,33 @@ const handleChat = async () => {
             </>
           )}
 
-          {/* Your Wallet card */}
+          {/* Your reflection */}
           <TouchableOpacity
-            onPress={() => (navigation as any).navigate(routes.venterWallet)}
             activeOpacity={0.75}
+            onPress={() => {
+              if (reflection) {
+                // @ts-ignore - nested navigation params
+                navigation.navigate(routes.venterInternal, {
+                  screen: routes.venterReflectionDetail,
+                  params: { reflection: reflection }
+                });
+              } else {
+                // @ts-ignore - nested navigation params
+                navigation.navigate(routes.venterInternal, {
+                  screen: routes.venterAddReflection,
+                });
+              }
+            }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: wp(3.5), borderRadius: hp(2), paddingVertical: hp(2), paddingHorizontal: wp(4), borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', backgroundColor: 'rgba(255,255,255,0.02)' }}
           >
-            <GlassWrapper bordered style={styles.streakCardContent}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: hp(1) }}>
-                <Text style={[styles.streakMoodLabel, { marginBottom: 0 }]}>Your Wallet</Text>
-                <Text style={{ color: theme.primary, fontSize: hp(1.4), fontFamily: fontFamilies.medium }}>View</Text>
-              </View>
-              {activeSubscription?.status === 'active' ? (() => {
-                const memberMins = walletBalance?.member_minutes ?? walletMinutes ?? 0;
-                const rolloverMins = walletBalance?.rollover_minutes ?? 0;
-                const total = Math.floor(memberMins + rolloverMins);
-                return (
-                  <View>
-                    <Text style={{ color: theme.white, fontSize: hp(1.7), fontFamily: fontFamilies.normal, marginBottom: hp(0.3) }}>
-                      {'⏱ '}<Text style={{ fontFamily: fontFamilies.semiBold }}>{total}</Text>{' member minutes'}
-                    </Text>
-                    {rolloverMins > 0 && (
-                      <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: hp(1.4), fontFamily: fontFamilies.normal, marginLeft: wp(4) }}>
-                        🔄 {rolloverMins} rolled over from last month
-                      </Text>
-                    )}
-                    {(walletBalance?.referral_credits ?? 0) > 0 && (
-                      <Text style={{ color: theme.white, fontSize: hp(1.6), fontFamily: fontFamilies.normal, marginTop: hp(0.4) }}>
-                        {'🎁 '}<Text style={{ fontFamily: fontFamilies.semiBold }}>${Number(walletBalance.referral_credits).toFixed(2)}</Text>{' referral credits'}
-                      </Text>
-                    )}
-                  </View>
-                );
-              })() : (walletBalance?.currency ?? 0) > 0 ? (
-                <View>
-                  <Text style={{ color: theme.white, fontSize: hp(1.7), fontFamily: fontFamilies.normal }}>
-                    {'💳 '}<Text style={{ fontFamily: fontFamilies.semiBold }}>${Number(walletBalance.currency).toFixed(2)}</Text>{' available'}
-                  </Text>
-                </View>
-              ) : (
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <Text style={{ color: 'rgba(255,255,255,0.55)', fontSize: hp(1.6), fontFamily: fontFamilies.normal, flex: 1 }}>
-                    No funds · add to start a session
-                  </Text>
-                  <TouchableOpacity
-                    onPress={e => { (navigation as any).navigate(routes.venterAddFunds); }}
-                    style={{ backgroundColor: theme.primary, borderRadius: hp(1.2), paddingHorizontal: wp(3), paddingVertical: hp(0.8) }}
-                  >
-                    <Text style={{ color: theme.white, fontSize: hp(1.5), fontFamily: fontFamilies.semiBold }}>Add funds</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-            </GlassWrapper>
+            <Svg width={hp(3.4)} height={hp(3.4)} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="M12 21v-8" />
+              <Path d="M12 13C12 9 9.5 6.5 4 6.5 4 11 6.5 13 12 13z" />
+              <Path d="M12 11c0-3.5 2.2-6 8-6 0 4.2-2.6 6-8 6z" />
+            </Svg>
+            <View style={{ width: 1, height: hp(3.4), backgroundColor: 'rgba(255,255,255,0.25)' }} />
+            <Text style={{ flex: 1, color: theme.white, fontSize: hp(2.2), fontFamily: fontFamilies.medium }}>Your reflection</Text>
+            <Image source={chevronIcon} style={{ width: hp(2.4), height: hp(2.4), resizeMode: 'contain', transform: [{ rotate: '-90deg' }] }} />
           </TouchableOpacity>
         </View>
 
