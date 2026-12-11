@@ -13,6 +13,21 @@ import { useNotifications } from '../../api/apiHooks/useNotifications';
 import { ActivityIndicator, RefreshControl } from 'react-native';
 import EmptyState from '../../components/shared/EmptyState';
 
+// Date + time label so items from different days are not confused:
+// "1:08 PM" (today), "Yesterday, 1:41 PM", "Dec 9, 2:36 PM".
+const formatWhen = (iso: string) => {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const now = new Date();
+  const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((startOf(now) - startOf(d)) / 86400000);
+  if (days <= 0) return time;
+  if (days === 1) return `Yesterday, ${time}`;
+  const date = d.toLocaleDateString([], { month: 'short', day: 'numeric', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
+  return `${date}, ${time}`;
+};
+
 const Notifications = () => {
   const navigation = useNavigation();
   const { t, i18n } = useTranslationWithUpdate();
@@ -31,6 +46,8 @@ const Notifications = () => {
   const [loadingMore, setLoadingMore] = React.useState(false);
   const [offset, setOffset] = React.useState(0);
   const [hasMore, setHasMore] = React.useState(true);
+  // ids that were unread when loaded: keep their blue dot while this screen is open
+  const [newIds, setNewIds] = React.useState<Set<number>>(new Set());
   const limit = 20;
 
   const fetchNotifications = async (newOffset: number, isRefresh: boolean = false) => {
@@ -42,6 +59,13 @@ const Notifications = () => {
       const res = await getHistory(limit, newOffset);
       if (res?.success) {
         const newData = res.data || [];
+        // Opening the list counts as seeing these, so mark them read on the server
+        // (this is what clears the red dot on the bell when you go back).
+        const fresh = newData.filter((n: any) => !n.read_at);
+        if (fresh.length) {
+          setNewIds(prev => { const next = new Set(prev); fresh.forEach((n: any) => next.add(n.id)); return next; });
+          fresh.forEach((n: any) => { markAsRead(n.id).catch(() => {}); });
+        }
         setNotifications(prev => isRefresh ? newData : [...prev, ...newData]);
         setOffset(newOffset);
         setHasMore(newData.length === limit);
@@ -71,7 +95,7 @@ const Notifications = () => {
 
   const handleNotificationPress = async (notification: any) => {
     try {
-      if (!notification.read_at) {
+      if (!notification.read_at && !newIds.has(notification.id)) {
         await markAsRead(notification.id);
         // Optimistically update local state
         setNotifications(prev => prev.map(n =>
@@ -141,8 +165,8 @@ const Notifications = () => {
             <NotificationCard
               title={item?.title === "Incoming call" ? t("Notifications.incomingCall") : item?.title === "New chat request" ? t("Notifications.incomingChat") : item?.title}
               message={item.body}
-              time={new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-              unread={!item.read_at}
+              time={formatWhen(item.created_at)}
+              unread={!item.read_at || newIds.has(item.id)}
               onPress={() => handleNotificationPress(item)}
 
             />
