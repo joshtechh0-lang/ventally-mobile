@@ -309,6 +309,12 @@ const OnBoarding = () => {
   };
 
   const handleSelectRole = (selected: Role) => {
+    // Intro slides are hidden for now. Set to true to show them again.
+    const INTRO_SLIDES_ENABLED = false;
+    if (!INTRO_SLIDES_ENABLED) {
+      navigation.navigate(routes.signUp as never);
+      return;
+    }
     setRole(selected);
     setCurrentIndex(0);
   };
