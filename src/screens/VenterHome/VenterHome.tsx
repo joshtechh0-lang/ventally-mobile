@@ -287,10 +287,9 @@ const handleCall = async () => {
         const walletRes = await getBalance();
         const freshWallet = walletRes?.data?.balance ?? walletRes?.balance ?? {};
         const walletMinutes = freshWallet?.minutes ?? 0;
-        const currency = freshWallet?.currency ?? 0;
-        const hasPaymentMethod = freshWallet?.hasPaymentMethod ?? false;
-        // Voice: need payment method saved OR wallet balance
-        if (walletMinutes > 0 || currency > 0 || hasPaymentMethod) {
+        const availableMinutes = (walletRes as any)?.availableMinutes ?? (walletRes as any)?.data?.availableMinutes ?? 0;
+        // Voice: need minutes (wallet or plan). Dollar credit / saved card alone do not qualify.
+        if (Math.max(walletMinutes, availableMinutes) > 0) {
             dispatch(setSessionType('call'));
             (navigation as any).navigate(routes.chatStack, {
               screen: routes.findingListener,
@@ -305,8 +304,9 @@ const handleChat = async () => {
         const walletRes = await getBalance();
         const freshWallet = walletRes?.data?.balance ?? walletRes?.balance ?? {};
         const walletMinutes = freshWallet?.minutes ?? 0;
-        // Chat: need wallet minutes
-        if (walletMinutes > 0) {
+        const availableMinutes = (walletRes as any)?.availableMinutes ?? (walletRes as any)?.data?.availableMinutes ?? 0;
+        // Chat: need minutes (wallet or plan)
+        if (Math.max(walletMinutes, availableMinutes) > 0) {
             dispatch(setSessionType('chat'));
             (navigation as any).navigate(routes.chatStack, {
               screen: routes.findingListener,
