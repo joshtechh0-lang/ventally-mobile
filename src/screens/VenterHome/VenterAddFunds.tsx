@@ -302,6 +302,9 @@ const VenterAddFunds = () => {
         modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
         modalSheet: {
             overflow: 'hidden',
+            borderWidth: 1,
+            borderBottomWidth: 0,
+            borderColor: 'rgba(255,255,255,0.15)',
             borderTopLeftRadius: hp(3),
             borderTopRightRadius: hp(3),
             padding: hp(3),
@@ -317,18 +320,18 @@ const VenterAddFunds = () => {
         modalSubtitle: {
             fontFamily: fontFamilies.normal,
             fontSize: hp(1.65),
-            color: 'rgba(255,255,255,0.6)',
+            color: 'rgba(255,255,255,0.65)',
             textAlign: 'center',
             marginBottom: hp(3),
         },
         modalBtn: {
-            backgroundColor: '#B8F5D0',
+            backgroundColor: '#4ade80',
             borderRadius: hp(999),
             paddingVertical: hp(1.9),
             alignItems: 'center',
             marginBottom: hp(1.5),
         },
-        modalBtnText: { fontFamily: fontFamilies.bold, fontSize: hp(1.85), color: '#000' },
+        modalBtnText: { fontFamily: fontFamilies.bold, fontSize: hp(1.85), color: '#0a0a0a' },
         modalCancelText: {
             fontFamily: fontFamilies.normal,
             fontSize: hp(1.65),
@@ -655,7 +658,7 @@ const VenterAddFunds = () => {
                 onRequestClose={() => setShowCardModal(false)}
             >
                 <View style={s.modalOverlay}>
-                    <LinearGradient colors={['#06394C', '#031C26']} style={s.modalSheet}>
+                    <LinearGradient colors={['rgba(78,88,96,0.98)', 'rgba(30,44,54,0.98)']} style={s.modalSheet}>
                         <Text style={s.modalTitle}>Add a payment method</Text>
                         <Text style={s.modalSubtitle}>
                             Save a card to start pay-as-you-go sessions.{'\n'}
