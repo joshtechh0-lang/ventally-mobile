@@ -69,7 +69,7 @@ const WalkthroughModal: React.FC<WalkthroughModalProps> = ({ visible, steps, onD
       marginBottom: hp(2),
     },
     stepCounter: {
-      color: 'rgba(167,139,250,0.85)',
+      color: 'rgba(194,174,191,0.8)',
       fontSize: hp(1.3),
       fontFamily: fontFamilies.semiBold,
       letterSpacing: 1.5,
@@ -84,7 +84,7 @@ const WalkthroughModal: React.FC<WalkthroughModalProps> = ({ visible, steps, onD
       marginBottom: hp(1.5),
     },
     body: {
-      color: 'rgba(255,255,255,0.65)',
+      color: 'rgba(255,255,255,0.6)',
       fontSize: hp(1.7),
       fontFamily: fontFamilies.normal,
       textAlign: 'center',
@@ -106,15 +106,15 @@ const WalkthroughModal: React.FC<WalkthroughModalProps> = ({ visible, steps, onD
     nextButton: {
       width: '100%',
       paddingVertical: hp(1.8),
-      borderRadius: hp(1.5),
+      borderRadius: 999,
       alignItems: 'center',
-      backgroundColor: '#B8F5D0',
-      borderWidth: 0.5,
-      borderColor: '#B8F5D0',
+      backgroundColor: 'rgba(255,255,255,0.06)',
+      borderWidth: 1,
+      borderColor: 'rgba(255,255,255,0.15)',
       marginBottom: hp(1.5),
     },
     nextText: {
-      color: '#000',
+      color: '#fff',
       fontSize: hp(1.9),
       fontFamily: fontFamilies.semiBold,
     },
@@ -133,7 +133,7 @@ const WalkthroughModal: React.FC<WalkthroughModalProps> = ({ visible, steps, onD
       <View style={styles.overlay}>
         <GlassWrapper
           bordered
-          glassStyles={{ backgroundColor: 'rgba(10,15,35,0.95)' }}
+          glassStyles={{ backgroundColor: 'rgba(10,10,10,0.96)' }}
           style={styles.card}
         >
           <Text style={styles.emoji}>{step.emoji}</Text>
@@ -152,7 +152,7 @@ const WalkthroughModal: React.FC<WalkthroughModalProps> = ({ visible, steps, onD
                   styles.dot,
                   {
                     backgroundColor:
-                      i === index ? 'rgba(167,139,250,1)' : 'rgba(255,255,255,0.2)',
+                      i === index ? 'rgba(170,120,255,1)' : 'rgba(255,255,255,0.2)',
                     width: i === index ? hp(2) : hp(0.8),
                   },
                 ]}
