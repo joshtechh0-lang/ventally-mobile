@@ -140,7 +140,7 @@ export const IncomingCallOverlay = () => {
   const ratePerMinute = currentRequest.ratePerMinute;
   const rateDisplay = ratePerMinute
     ? `$${Number(ratePerMinute).toFixed(2)}/min`
-    : isCall ? '$0.15–$0.20/min' : '$0.15–$0.20/min';
+    : '$0.30/min';
 
   // Minimized banner — absolutely positioned, passes touches through except on the banner itself
   if (visible && minimized) {

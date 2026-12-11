@@ -513,16 +513,9 @@ const ListenerHome = () => {
           <Text style={{ fontFamily: fontFamilies.semiBold, fontSize: hp(1.3), color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: hp(1) }}>
             Your payout rate
           </Text>
-          <View style={{ flexDirection: 'row', gap: wp(5), marginBottom: hp(1) }}>
-            <View>
-              <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(1.9), color: theme.white }}>~$0.15<Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.4), color: 'rgba(255,255,255,0.5)' }}>/min</Text></Text>
-              <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.3), color: 'rgba(255,255,255,0.45)', marginTop: hp(0.2) }}>Ad-funded sessions</Text>
-            </View>
-            <View style={{ width: 1, backgroundColor: 'rgba(255,255,255,0.1)' }} />
-            <View>
-              <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(1.9), color: theme.white }}>~$0.20<Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.4), color: 'rgba(255,255,255,0.5)' }}>/min</Text></Text>
-              <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.3), color: 'rgba(255,255,255,0.45)', marginTop: hp(0.2) }}>Paid sessions</Text>
-            </View>
+          <View style={{ marginBottom: hp(1) }}>
+            <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(2.4), color: theme.white }}>$0.30<Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.5), color: 'rgba(255,255,255,0.5)' }}>/min</Text></Text>
+            <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.3), color: 'rgba(255,255,255,0.45)', marginTop: hp(0.2) }}>For every voice and chat session</Text>
           </View>
           <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.3), color: 'rgba(255,255,255,0.3)' }}>🔒 Your rate is locked in at the start of each session</Text>
         </View>
@@ -589,7 +582,7 @@ const ListenerHome = () => {
         </View>
                 )}
       {/* Refer & Earn / Affiliate quick links */}
-      <View style={{ flexDirection: 'row', gap: wp(3), marginHorizontal: wp(5), marginBottom: hp(2), marginTop: hp(0.5) }}>
+      <View style={{ flexDirection: 'row', gap: wp(3), marginBottom: hp(2), marginTop: hp(0.5) }}>
         <TouchableOpacity
           onPress={() => (navigation as any).navigate(routes.referral)}
           style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: hp(1.5), padding: hp(1.5), flexDirection: 'row', alignItems: 'center', gap: wp(2) }}
