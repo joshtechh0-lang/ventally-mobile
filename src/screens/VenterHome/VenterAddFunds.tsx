@@ -41,6 +41,15 @@ const AD_UNIT_ID = Platform.OS === 'ios' ? IOS_AD_UNIT_ID : ANDROID_AD_UNIT_ID;
 const AD_COUNT = 3;
 const STORAGE_KEY = 'ventally_ad_progress';
 
+const CLAIMED_KEY = 'ventally_ad_claimed_day';
+const utcDay = () => new Date().toISOString().slice(0, 10);
+async function isClaimedToday(): Promise<boolean> {
+    try { return (await AsyncStorage.getItem(CLAIMED_KEY)) === utcDay(); } catch { return false; }
+}
+async function markClaimedToday() {
+    try { await AsyncStorage.setItem(CLAIMED_KEY, utcDay()); } catch {}
+}
+
 type RewardType = 'voice' | 'chat';
 
 async function getStoredProgress(): Promise<number> {
@@ -108,15 +117,22 @@ const VenterAddFunds = () => {
     const [showRewardChoice, setShowRewardChoice] = useState(false);
     const [rewardClaimed, setRewardClaimed] = useState(false);
     const [claiming, setClaiming] = useState(false);
+    const [claimedToday, setClaimedToday] = useState(false);
 
     const { ad, adLoaded, adError, reload } = useRewardedAd();
-    const allDone = adsWatched >= AD_COUNT;
+    const allDone = adsWatched >= AD_COUNT || claimedToday;
 
     useEffect(() => {
-        getStoredProgress().then(n => {
-            setAdsWatched(n);
+        const serverClaimed = apiInstance.get('ads/status')
+            .then((r: any) => !!r?.data?.claimedToday)
+            .catch(() => false);
+        Promise.all([getStoredProgress(), isClaimedToday(), serverClaimed]).then(async ([n, localClaimed, srvClaimed]) => {
+            const claimed = localClaimed || srvClaimed;
+            if (srvClaimed && !localClaimed) await markClaimedToday();
+            setClaimedToday(claimed);
+            setAdsWatched(claimed ? AD_COUNT : n);
             setAdsLoaded(true);
-            if (n >= AD_COUNT) setShowRewardChoice(true);
+            if (!claimed && n >= AD_COUNT) setShowRewardChoice(true);
         });
     }, []);
 
@@ -179,10 +195,9 @@ const VenterAddFunds = () => {
         setClaiming(true);
         try {
             await apiInstance.post('ads/claim-reward', { rewardType: type });
-        } catch {}
-        finally {
-            await saveProgress(0);
-            setClaiming(false);
+            await markClaimedToday();
+            await saveProgress(AD_COUNT);
+            setClaimedToday(true);
             setRewardClaimed(true);
             setShowRewardChoice(false);
             toastSuccess(
@@ -191,6 +206,19 @@ const VenterAddFunds = () => {
                     : '20 free chat messages added to your Wallet!',
             );
             setTimeout(() => (navigation as any).navigate(routes.venterHome), 1800);
+        } catch (e: any) {
+            const msg = String(e?.response?.data?.message || e?.response?.data?.error || e?.message || '');
+            if (e?.response?.status === 409 || /already|once|daily|limit|tomorrow/i.test(msg)) {
+                await markClaimedToday();
+                await saveProgress(AD_COUNT);
+                setClaimedToday(true);
+                setShowRewardChoice(false);
+                toastError({ text: 'You have already claimed today\'s reward. Come back tomorrow!' });
+            } else {
+                toastError({ text: 'Could not add your reward. Please try again.' });
+            }
+        } finally {
+            setClaiming(false);
         }
     };
 
@@ -426,7 +454,8 @@ const VenterAddFunds = () => {
                             {adsWatched === 0 && 'Watch 3 ads to earn your free session reward.'}
                             {adsWatched === 1 && '1 of 3 done — 2 more to go!'}
                             {adsWatched === 2 && '2 of 3 done — almost there!'}
-                            {adsWatched >= 3 && !rewardClaimed && '🎉 All 3 watched — choose your reward below!'}
+                            {adsWatched >= 3 && !rewardClaimed && !claimedToday && '🎉 All 3 watched — choose your reward below!'}
+                            {claimedToday && !rewardClaimed && '✅ Today\'s reward is claimed. New ads unlock tomorrow.'}
                             {rewardClaimed && '✅ Reward added to your Wallet!'}
                         </Text>
                     </View>
@@ -487,6 +516,15 @@ const VenterAddFunds = () => {
                                 </TouchableOpacity>
                             </View>
                             {claiming && <ActivityIndicator color="#a855f7" style={{ marginTop: hp(1.5) }} />}
+                        </View>
+                    )}
+
+                    {/* Already claimed today */}
+                    {claimedToday && !rewardClaimed && (
+                        <View style={[s.adsCard, { alignItems: 'center' }]}>
+                            <Text style={{ fontSize: hp(3.5), marginBottom: hp(1) }}>✅</Text>
+                            <Text style={[s.adsSectionTitle, { textAlign: 'center' }]}>Come back tomorrow</Text>
+                            <Text style={[s.adsLabel, { textAlign: 'center' }]}>You have claimed today's free reward. New ads unlock tomorrow.</Text>
                         </View>
                     )}
 
