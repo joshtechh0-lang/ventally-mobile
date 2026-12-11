@@ -131,6 +131,9 @@ const ListenerHome = () => {
 
   // Show first-use walkthrough once
   React.useEffect(() => {
+    // Intro walkthrough is hidden for now. Set to true to turn it back on.
+    const WALKTHROUGH_ENABLED = false;
+    if (!WALKTHROUGH_ENABLED) return;
     AsyncStorage.getItem('listener_walkthrough_seen').then(val => {
       if (!val) setShowListenerWalkthrough(true);
     }).catch(() => {});
