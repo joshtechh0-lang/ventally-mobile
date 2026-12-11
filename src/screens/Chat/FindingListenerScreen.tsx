@@ -260,7 +260,7 @@ const FindingListenerScreen = ({ route }: any) => {
 
               </GlassView>
             </View> :
-            <View>
+            <View style={{ flex: 1 }}>
               {/* Payment mode pill */}
               <View style={{ alignItems: 'center', paddingTop: hp(2) }}>
                 {paymentMode === 'member' && (() => {
