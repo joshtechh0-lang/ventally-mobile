@@ -130,14 +130,14 @@ const VenterMessages = () => {
         walletRes.status === 'fulfilled' ? walletRes.value?.balance : null;
 
       const remainingMessages = freshSub?.remainingMessages ?? 0;
-      const currency = freshWallet?.currency ?? 0;
-        const walletMinutes = freshWallet?.minutes ?? 0;
+      const walletMinutes = freshWallet?.minutes ?? 0;
+      const availableMinutes = walletRes.status === 'fulfilled' ? ((walletRes.value as any)?.availableMinutes ?? 0) : 0;
 
       if (remainingMessages > 0) {
         (navigation as any).navigate(routes.chatStack, {
           screen: routes.findingListener,
         });
-    } else if (walletMinutes > 0 || currency > 0) {
+    } else if (Math.max(walletMinutes, availableMinutes) > 0) {
         (navigation as any).navigate(routes.chatStack, {
           screen: routes.findingListener,
         });
