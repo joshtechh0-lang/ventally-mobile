@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, ImageSourcePropType, Pressable } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image, ImageSourcePropType, Pressable, AppState } from 'react-native';
 import { hp, wp } from '../../utils/size';
 import { fontFamilies } from '../../utils/fontFamilies';
 import { useTheme } from '../../theme';
@@ -44,31 +44,38 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({
   const { getUnreadCount } = useNotifications();
   const [unreadCount, setUnreadCount] = React.useState(0);
 
+  const fetchUnread = React.useCallback(async () => {
+    try {
+      const res = await getUnreadCount();
+      if (res?.success) {
+        setUnreadCount(res.unreadCount);
+      }
+    } catch (error) {
+      console.log('Error fetching unread count:', error);
+    }
+  }, []);
+
   useFocusEffect(
     React.useCallback(() => {
-      const fetchUnread = async () => {
-        try {
-          const res = await getUnreadCount();
-          if (res?.success) {
-            setUnreadCount(res.unreadCount);
-          }
-        } catch (error) {
-          console.log('Error fetching unread count:', error);
-        }
-      };
       fetchUnread();
-    }, [])
+    }, [fetchUnread])
   );
 
   React.useEffect(() => {
-    // Listen for foreground FCM messages to update unread dot in real-time
+    // Foreground push: show the dot immediately, then confirm the real count from the server
     const unsubscribe = messaging().onMessage(async remoteMessage => {
       console.log('FCM Message received in foreground:', remoteMessage);
       setUnreadCount((prev) => prev + 1);
+      setTimeout(fetchUnread, 1500);
     });
 
-    return unsubscribe;
-  }, []);
+    // App brought back to the front (pushes that arrived in background/locked): re-check
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') fetchUnread();
+    });
+
+    return () => { unsubscribe(); sub.remove(); };
+  }, [fetchUnread]);
 
   const styles = StyleSheet.create({
     header: {

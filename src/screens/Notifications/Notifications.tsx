@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, FlatList } from 'react-native';
+import { View, StyleSheet, FlatList, AppState } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { useTranslationWithUpdate } from '../../hooks/useTranslationWithUpdate';
 import { hp, wp } from '../../utils/size';
@@ -8,6 +8,7 @@ import HomeWrapper from '../../wrapper/HomeWrapper';
 import ScreenHeader from '../../components/shared/ScreenHeader';
 import NotificationCard from '../../components/shared/NotificationCard';
 import { routes } from '../../navigation/routes';
+import messaging from '@react-native-firebase/messaging';
 
 import { useNotifications } from '../../api/apiHooks/useNotifications';
 import { ActivityIndicator, RefreshControl } from 'react-native';
@@ -79,9 +80,38 @@ const Notifications = () => {
     }
   };
 
+  // Silent refresh of the first page (no spinner) so new pushes appear in the list
+  const refreshQuiet = React.useCallback(async () => {
+    try {
+      const res = await getHistory(limit, 0);
+      if (res?.success) {
+        const fresh = (res.data || []).filter((n: any) => !n.read_at);
+        if (fresh.length) {
+          setNewIds(prev => { const next = new Set(prev); fresh.forEach((n: any) => next.add(n.id)); return next; });
+          fresh.forEach((n: any) => { markAsRead(n.id).catch(() => {}); });
+        }
+        setNotifications(prev => {
+          const ids = new Set((res.data || []).map((n: any) => n.id));
+          const older = prev.slice(limit).filter((n: any) => !ids.has(n.id));
+          return [...(res.data || []), ...older];
+        });
+      }
+    } catch {}
+  }, []);
+
   React.useEffect(() => {
     fetchNotifications(0);
   }, []);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      // coming back to this screen: pick up anything that arrived meanwhile
+      refreshQuiet();
+      const unsubMsg = messaging().onMessage(async () => { setTimeout(refreshQuiet, 1200); });
+      const sub = AppState.addEventListener('change', st => { if (st === 'active') refreshQuiet(); });
+      return () => { unsubMsg(); sub.remove(); };
+    }, [refreshQuiet])
+  );
 
   const handleRefresh = () => {
     fetchNotifications(0, true);
