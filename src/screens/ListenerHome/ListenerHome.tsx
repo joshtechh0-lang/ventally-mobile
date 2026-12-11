@@ -255,8 +255,17 @@ const ListenerHome = () => {
               if (s?.payoutEnabled) {
                 setBankConnected(true);
                 setBankStatus('enabled');
-              } else if (s?.stripeAccountStatus && s.stripeAccountStatus !== 'not_connected') {
+              } else if (
+                s?.stripeAccountStatus &&
+                s.stripeAccountStatus !== 'not_connected' &&
+                Array.isArray(s?.requirementsDue) &&
+                s.requirementsDue.length === 0
+              ) {
+                // Only "in review" when nothing is left for the listener to do
                 setBankStatus('pending');
+              } else {
+                // Not connected, or Stripe still needs details: show the setup prompt
+                setBankStatus('not_connected');
               }
             })
             .catch(() => {});
