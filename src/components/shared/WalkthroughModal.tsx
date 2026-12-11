@@ -161,7 +161,7 @@ const WalkthroughModal: React.FC<WalkthroughModalProps> = ({ visible, steps, onD
           </View>
 
           <TouchableOpacity style={styles.nextButton} onPress={handleNext} activeOpacity={0.75}>
-            <Text style={styles.nextText}>{isLast ? 'Get started →' : 'Next'}</Text>
+            <Text style={styles.nextText}>{isLast ? 'Get started' : 'Next'}</Text>
           </TouchableOpacity>
 
           {!isLast && (
