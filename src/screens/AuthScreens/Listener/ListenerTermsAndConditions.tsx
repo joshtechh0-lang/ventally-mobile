@@ -114,7 +114,7 @@ const ListenerTermsAndConditions = () => {
         </KeyboardAwareScrollView>
         <View style={styles.continueButtonContainer}>
           <Button
-            title={isAllChecked ? t('ListenerTermsAndConditions.agreeAndContinue') || 'Agree & Continue →' : t('ListenerTermsAndConditions.continue')}
+            title={isAllChecked ? t('ListenerTermsAndConditions.agreeAndContinue') || 'Agree & Continue' : t('ListenerTermsAndConditions.continue')}
             onPress={handleContinue}
           />
         </View>

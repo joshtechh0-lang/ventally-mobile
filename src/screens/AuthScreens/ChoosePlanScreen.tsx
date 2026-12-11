@@ -628,7 +628,7 @@ const ChoosePlanScreen = () => {
                             )}
                             {item.isAdSupported && (
                               <Text style={[styles.planDescription, { color: '#B8F5D0', marginTop: hp(0.5) }]}>
-                                📺 Watch 3 ads → earn 5 min + 20 messages
+                                📺 Watch 3 ads — earn 5 min + 20 messages
                               </Text>
                             )}
                           </View>
@@ -716,13 +716,13 @@ const ChoosePlanScreen = () => {
                   const p = plans.find(pl => pl.id === selectedPlan);
                   if (!p) return t('ChoosePlan.continue');
                   const isFree = (Number(p.monthlyPrice) || 0) === 0;
-                  if (isFree) return t('ChoosePlan.continue') || 'Continue →';
+                  if (isFree) return t('ChoosePlan.continue') || 'Continue';
                   if (planType === 'annual') {
                     const annualAmt = Number(p.annualPrice) || 0;
-                    return `Pay $${annualAmt.toFixed(2)} for one year →`;
+                    return `Pay $${annualAmt.toFixed(2)} for one year`;
                   }
                   const monthlyAmt = Number(p.monthlyPrice) || 0;
-                  return `Subscribe for $${monthlyAmt.toFixed(2)}/month →`;
+                  return `Subscribe for $${monthlyAmt.toFixed(2)}/month`;
                 }
                 return t('ChoosePlan.continue');
               })()}

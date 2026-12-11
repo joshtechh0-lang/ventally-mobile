@@ -268,7 +268,7 @@ const VenterUpgradePlan = () => {
                     )}
                     {item.isAdSupported && (
                       <Text style={[styles.planDescription, { color: '#B8F5D0', marginTop: 4 }]}>
-                        📺 Watch 3 ads → earn 5 min + 20 messages
+                        📺 Watch 3 ads — earn 5 min + 20 messages
                       </Text>
                     )}
                   </TouchableOpacity>

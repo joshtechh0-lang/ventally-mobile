@@ -285,7 +285,7 @@ const SignUp = ({ route }: any) => {
                   <Text style={{ color: 'rgba(255,255,255,0.4)', fontSize: hp(1.3), fontFamily: fontFamilies.normal }}>✅ 24-48h approval</Text>
                 </View>
                 <TouchableOpacity onPress={() => (navigation as any).navigate(routes.listenerWhatToExpect)}>
-                  <Text style={{ color: 'rgba(167,139,250,0.8)', fontSize: hp(1.4), fontFamily: fontFamilies.normal, textDecorationLine: 'underline' }}>Learn what to expect →</Text>
+                  <Text style={{ color: 'rgba(167,139,250,0.8)', fontSize: hp(1.4), fontFamily: fontFamilies.normal, textDecorationLine: 'underline' }}>Learn what to expect</Text>
                 </TouchableOpacity>
               </View>
             )}

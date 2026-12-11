@@ -342,7 +342,7 @@ const VenterWatchAdsScreen = () => {
                 <ActivityIndicator color={theme.white} />
               ) : (
                 <Text style={s.btnText}>
-                  {adError ? 'Retry' : `Watch Ad ${adsWatched + 1} →`}
+                  {adError ? 'Retry' : `Watch Ad ${adsWatched + 1}`}
                 </Text>
               )}
             </TouchableOpacity>

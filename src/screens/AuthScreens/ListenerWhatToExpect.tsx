@@ -216,7 +216,7 @@ const ListenerWhatToExpect = () => {
 
         <View style={styles.continueButtonContainer}>
           <Button
-            title="Apply to Become a Support Guide →"
+            title="Apply to Become a Support Guide"
             onPress={() => (navigation as any).navigate(routes.signUp, { userType: 'listener' })}
             leftIcon={undefined}
             iconStyle={undefined}

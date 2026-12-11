@@ -14,7 +14,7 @@
     "testimonial1Name": "Anonymous Venter",
     "testimonial2Quote": "Being a Support Guide has been one of the most rewarding things I've ever done.",
     "testimonial2Name": "Support Guide, 3 months",
-    "supportGuideLink": "Want to become a Support Guide? Apply here →",
+    "supportGuideLink": "Want to become a Support Guide? Apply here",
     "anonymous": "🔒 Anonymous",
     "trainedListeners": "🎧 Trained listeners",
     "noRealName": "✓ No real name"
@@ -676,7 +676,7 @@
     "ndaSummary": "You agree not to disclose any user information outside the platform.",
     "conductSummary": "Maintain empathy, professionalism and boundaries at all times.",
     "agreeAll": "I have read and agree to all Ventally Support Guide terms & policies.",
-    "agreeAndContinue": "Agree & Continue →"
+    "agreeAndContinue": "Agree & Continue"
   },
   "ListenerLiabilityWaiver": {
     "title": "Liability Waiver",

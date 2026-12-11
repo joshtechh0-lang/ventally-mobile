@@ -855,7 +855,7 @@ const handleChat = async () => {
             <GlassWrapper bordered style={styles.streakCardContent}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: hp(1) }}>
                 <Text style={[styles.streakMoodLabel, { marginBottom: 0 }]}>Your Wallet</Text>
-                <Text style={{ color: theme.primary, fontSize: hp(1.4), fontFamily: fontFamilies.medium }}>View →</Text>
+                <Text style={{ color: theme.primary, fontSize: hp(1.4), fontFamily: fontFamilies.medium }}>View</Text>
               </View>
               {activeSubscription?.status === 'active' ? (() => {
                 const memberMins = walletBalance?.member_minutes ?? walletMinutes ?? 0;

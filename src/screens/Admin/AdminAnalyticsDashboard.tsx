@@ -606,7 +606,7 @@ const AdminAnalyticsDashboard = () => {
         </View>
         <View style={s.row2}>
           {renderStatCard('Churn Rate', fmtPct(data.churnRate), 'Monthly', SECTION_COLORS.red)}
-          {renderStatCard('Paid Conv.', fmtPct(data.paidConversionRate), 'Free → Paid')}
+          {renderStatCard('Paid Conv.', fmtPct(data.paidConversionRate), 'Free to Paid')}
         </View>
       </View>
 
@@ -894,7 +894,7 @@ const AdminAnalyticsDashboard = () => {
             { done: true, label: 'AdMob rewarded interstitials — LIVE' },
             { done: true, label: 'Stripe payments + subscriptions — LIVE' },
             { done: true, label: 'In-app ad reward tracking (/payments/ad-reward)' },
-            { done: false, label: 'GA4 → Firebase Analytics SDK (add to app)' },
+            { done: false, label: 'GA4 to Firebase Analytics SDK (add to app)' },
             { done: false, label: 'Google Play Billing Library (IAP for iOS/Android subs)' },
             { done: false, label: 'Search Console API for organic keyword data' },
             { done: false, label: 'Referral / affiliate link tracking (Rewardful or similar)' },

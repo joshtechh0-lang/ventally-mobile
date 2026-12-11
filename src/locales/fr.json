@@ -100,7 +100,7 @@
     "testimonial1Name": "Venter Anonyme",
     "testimonial2Quote": "Être un Guide de Soutien a été l'une des choses les plus gratifiantes que j'aie jamais faites.",
     "testimonial2Name": "Guide de Soutien, 3 mois",
-    "supportGuideLink": "Vous voulez devenir Guide de Soutien? Postulez ici →",
+    "supportGuideLink": "Vous voulez devenir Guide de Soutien? Postulez ici",
     "joinPeople": "🔒 Rejoignez plus de 12 000 personnes bénéficiant d'un soutien anonyme",
     "anonymous": "🔒 Anonyme",
     "trainedListeners": "🎧 Écouteurs formés",
@@ -743,7 +743,7 @@
     "ndaSummary": "Vous acceptez de ne pas divulguer d'informations sur les utilisateurs.",
     "conductSummary": "Maintenez l'empathie, le professionnalisme et les limites en tout temps.",
     "agreeAll": "J'ai lu et j'accepte toutes les conditions générales de Ventally Support Guide.",
-    "agreeAndContinue": "Accepter et continuer →"
+    "agreeAndContinue": "Accepter et continuer"
   },
   "ListenerLiabilityWaiver": {
     "title": "Renonciation à la Responsabilité de l'Écouteur Ventally",

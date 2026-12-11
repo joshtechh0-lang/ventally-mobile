@@ -433,8 +433,8 @@ const OnBoarding = () => {
 
           <Button
             title={isLastSlide
-              ? (role === 'listener' ? 'Apply to Become a Support Guide →' : 'Get Started →')
-              : 'Next →'
+              ? (role === 'listener' ? 'Apply to Become a Support Guide' : 'Get Started')
+              : 'Next'
             }
             onPress={handleNext}
             buttonStyle={{ width: '100%' }}

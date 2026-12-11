@@ -450,7 +450,7 @@ const VenterAddFunds = () => {
                             >
                                 {watching || (!adLoaded && !adError)
                                     ? <ActivityIndicator color={theme.white} />
-                                    : <Text style={s.adsBtnText}>{adError ? 'Retry' : `Watch Ad ${adsWatched + 1} →`}</Text>
+                                    : <Text style={s.adsBtnText}>{adError ? 'Retry' : `Watch Ad ${adsWatched + 1}`}</Text>
                                 }
                             </TouchableOpacity>
                         </View>
