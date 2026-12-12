@@ -47,7 +47,7 @@ platform :ios do
       path: "ios/Ventally.xcodeproj",
       team_id: ENV["APPLE_TEAM_ID"] || "2337L9F2XY",
       bundle_identifier: "com.ventally",
-      code_sign_identity: "iPhone Distribution",
+      code_sign_identity: "Apple Distribution",
       profile_name: "Ventally App Store",
     )
 
