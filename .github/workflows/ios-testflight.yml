@@ -23,6 +23,18 @@ jobs:
           for v in A B C D E F; do
             if [ -z "${!v}" ]; then echo "::error::Missing secret for slot $v (A=API_KEY_ID B=ISSUER_ID C=API_KEY_CONTENT D=P12_BASE64 E=P12_PASSWORD F=PROFILE_BASE64)"; exit 1; fi
           done
+      - name: Inspect signing secrets (sizes and hashes only)
+        env:
+          P12: ${{ secrets.SIGNING_CERTIFICATE_P12_BASE64 }}
+          PROF: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
+          PW: ${{ secrets.SIGNING_CERTIFICATE_PASSWORD }}
+        run: |
+          printf '%s' "$P12" | tr -d '[:space:]' | base64 -D > /tmp/chk.p12 || echo "::error::P12 secret is not valid base64"
+          echo "p12 bytes: $(wc -c < /tmp/chk.p12)  sha256: $(shasum -a 256 /tmp/chk.p12 | cut -c1-16)"
+          printf '%s' "$PROF" | tr -d '[:space:]' | base64 -D > /tmp/chk.prov || echo "::error::Profile secret is not valid base64"
+          echo "profile bytes: $(wc -c < /tmp/chk.prov)  sha256: $(shasum -a 256 /tmp/chk.prov | cut -c1-16)"
+          echo "password length: ${#PW}"
+          rm -f /tmp/chk.p12 /tmp/chk.prov
       - run: npm install --legacy-peer-deps
       - uses: ruby/setup-ruby@v1
         with:
