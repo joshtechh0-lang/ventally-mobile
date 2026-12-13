@@ -53,7 +53,7 @@ platform :ios do
 
     # --- Bump build number ---
     increment_build_number(
-      build_number: ENV["GITHUB_RUN_NUMBER"] || Time.now.strftime("%Y%m%d%H%M"),
+      build_number: ENV["GITHUB_RUN_NUMBER"] ? (ENV["GITHUB_RUN_NUMBER"].to_i + 100).to_s : Time.now.strftime("%Y%m%d%H%M"),
       xcodeproj: "ios/Ventally.xcodeproj",
     )
 
@@ -105,7 +105,7 @@ platform :ios do
     )
 
     increment_build_number(
-      build_number: ENV["GITHUB_RUN_NUMBER"] || Time.now.strftime("%Y%m%d%H%M"),
+      build_number: ENV["GITHUB_RUN_NUMBER"] ? (ENV["GITHUB_RUN_NUMBER"].to_i + 100).to_s : Time.now.strftime("%Y%m%d%H%M"),
       xcodeproj: "ios/Ventally.xcodeproj",
     )
 
