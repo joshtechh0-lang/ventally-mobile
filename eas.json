@@ -16,7 +16,7 @@
       "android": {
         "image": "latest"
       },
-      "node": "22.14.0",
+      "node": "20.18.0",
       "ios": {
         "resourceClass": "m-medium",
         "credentialsSource": "local"
