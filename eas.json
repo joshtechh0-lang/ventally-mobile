@@ -16,10 +16,17 @@
       "android": {
         "image": "latest"
       },
-      "node": "22.14.0"
+      "node": "22.14.0",
+      "ios": {
+        "resourceClass": "m-medium"
+      }
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6794718001"
+      }
+    }
   }
 }
