@@ -78,4 +78,54 @@ platform :ios do
       skip_waiting_for_build_processing: true,
     )
   end
+
+  desc "Build and upload to TestFlight with Xcode automatic signing (App Store Connect API key)"
+  lane :beta_auto do
+    api_key = app_store_connect_api_key(
+      key_id: ENV["APP_STORE_CONNECT_API_KEY_ID"],
+      issuer_id: ENV["APP_STORE_CONNECT_ISSUER_ID"],
+      key_content: ENV["APP_STORE_CONNECT_API_KEY_CONTENT"],
+      is_key_content_base64: false,
+    )
+
+    # xcodebuild needs the .p8 as a file to create/download certificates and profiles itself.
+    key_path = "/tmp/AuthKey_#{ENV["APP_STORE_CONNECT_API_KEY_ID"]}.p8"
+    File.write(key_path, ENV["APP_STORE_CONNECT_API_KEY_CONTENT"])
+    File.chmod(0600, key_path)
+    auth_args = "-allowProvisioningUpdates -authenticationKeyPath #{key_path} " \
+                "-authenticationKeyID #{ENV["APP_STORE_CONNECT_API_KEY_ID"]} " \
+                "-authenticationKeyIssuerID #{ENV["APP_STORE_CONNECT_ISSUER_ID"]}"
+
+    update_code_signing_settings(
+      use_automatic_signing: true,
+      path: "ios/Ventally.xcodeproj",
+      team_id: ENV["APPLE_TEAM_ID"] || "2337L9F2XY",
+      bundle_identifier: "com.ventally",
+    )
+
+    increment_build_number(
+      build_number: ENV["GITHUB_RUN_NUMBER"] || Time.now.strftime("%Y%m%d%H%M"),
+      xcodeproj: "ios/Ventally.xcodeproj",
+    )
+
+    build_app(
+      workspace: "ios/Ventally.xcworkspace",
+      scheme: "Ventally",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "ios/build",
+      output_name: "Ventally.ipa",
+      xcargs: auth_args,
+      export_xcargs: auth_args,
+      export_options: {
+        signingStyle: "automatic",
+        teamID: ENV["APPLE_TEAM_ID"] || "2337L9F2XY",
+      },
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      skip_waiting_for_build_processing: true,
+    )
+  end
 end
