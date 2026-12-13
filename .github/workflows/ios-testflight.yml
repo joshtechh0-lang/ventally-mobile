@@ -3,12 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: 'Mac runner (arm64 is faster but often queued; intel is slower but available)'
+        description: 'Mac runner (xlarge = paid larger runner, needs a Team/Enterprise plan + runner set up; arm64 faster but often queued; intel slower but available)'
         type: choice
         default: macos-15-intel
         options:
           - macos-15-intel
           - macos-15
+          - macos-15-xlarge
 jobs:
   testflight:
     runs-on: ${{ inputs.runner || 'macos-15-intel' }}
