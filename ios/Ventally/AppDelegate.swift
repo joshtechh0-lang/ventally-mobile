@@ -1,6 +1,8 @@
 import UIKit
 import Expo
+import ExpoModulesCore
 import React
+import React_RCTAppDelegate
 import FirebaseCore
 
 // Expo SDK 52 / React Native 0.76: ExpoAppDelegate is the RCTAppDelegate subclass that
