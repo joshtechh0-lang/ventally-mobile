@@ -18,7 +18,8 @@
       },
       "node": "22.14.0",
       "ios": {
-        "resourceClass": "m-medium"
+        "resourceClass": "m-medium",
+        "credentialsSource": "local"
       }
     }
   },
