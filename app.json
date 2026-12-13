@@ -14,6 +14,12 @@
     ],
     "android": {
       "package": "com.ventally"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "b41a6af1-496b-4f10-a49e-f46f8f884500"
+      }
+    },
+    "owner": "joshtechh0"
   }
 }
