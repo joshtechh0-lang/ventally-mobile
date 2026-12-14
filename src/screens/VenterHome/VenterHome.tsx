@@ -577,7 +577,7 @@ const handleChat = async () => {
     <HomeWrapper>
       {/* Header */}
       <HomeHeader
-        hideGreetingSubtitle={isFreeEmpty}
+        hideGreetingSubtitle={isFreeEmpty || _isMember}
         leftIcon={logoWithText}
         rightIcon={notification}
         onRightPress={() => {
@@ -622,20 +622,20 @@ const handleChat = async () => {
           <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(3.6), color: theme.white, marginBottom: hp(0.5) }}>
             Start a session
           </Text>
-          <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.9), color: 'rgba(255,255,255,0.6)' }}>
+          {!_isMember && <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.9), color: 'rgba(255,255,255,0.6)' }}>
             Connect with a listener by voice or chat.
-          </Text>
+          </Text>}
         </View>
         {/* Start a Session — 3 states */}
         <View style={styles.ventSection}>
           {/* 24/7 badge */}
-          {!isFreeEmpty && <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(1.5), alignSelf: 'flex-end', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: hp(3), paddingHorizontal: wp(3), paddingVertical: hp(0.6), marginBottom: hp(1.5) }}>
+          {!isFreeEmpty && !_isMember && <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(1.5), alignSelf: 'flex-end', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: hp(3), paddingHorizontal: wp(3), paddingVertical: hp(0.6), marginBottom: hp(1.5) }}>
             <View style={{ width: hp(0.9), height: hp(0.9), borderRadius: hp(0.5), backgroundColor: '#4ade80' }} />
             <Text style={{ color: 'rgba(255,255,255,0.55)', fontSize: hp(1.4), fontFamily: fontFamilies.normal }}>24/7</Text>
           </View>}
 
           {/* Minutes available (all users) */}
-          {!isFreeEmpty && (() => {
+          {!isFreeEmpty && !_isMember && (() => {
             const isMember = activeSubscription?.status === 'active';
             const memberMins = availableMins > 0 ? availableMins : (walletBalance?.member_minutes ?? activeSubscription?.remainingMinutes ?? walletMinutes ?? 0);
             const rolloverMins = walletBalance?.rollover_minutes ?? 0;
@@ -667,13 +667,38 @@ const handleChat = async () => {
 
           {/* SUBSCRIBER state */}
           {activeSubscription?.status === 'active' ? (() => {
+            const _mm = Math.floor(availableMins > 0 ? availableMins : (walletBalance?.member_minutes ?? activeSubscription?.remainingMinutes ?? walletMinutes ?? 0));
+            const _mt = _mm * 4;
+            const _busy = loadingStartCall || loadingStartChat;
             return (
               <View>
-                <View style={styles.ventButtons}>
-                  <Button title="Start voice" onPress={handleCall} glassStyles={styles.ventButton} leftIcon={callIcon} borderedGlassButton disabled={loadingStartCall || loadingStartChat} loading={loadingStartCall} />
-                  <Button title="Start chat" onPress={handleChat} glassStyles={styles.ventButton} leftIcon={chatMessages} borderedGlassButton disabled={loadingStartCall || loadingStartChat} loading={loadingStartChat} />
+                <View style={{ borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', borderRadius: hp(2.4), paddingHorizontal: wp(5), paddingTop: hp(2), paddingBottom: hp(2.2), backgroundColor: 'rgba(255,255,255,0.03)', marginBottom: hp(3) }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: hp(1.9), fontFamily: fontFamilies.normal }}>Member balance</Text>
+                    <TouchableOpacity onPress={() => (navigation as any).navigate(routes.venterAddFunds)}>
+                      <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: hp(1.9), fontFamily: fontFamilies.normal, textDecorationLine: 'underline' }}>Top up</Text>
+                    </TouchableOpacity>
+                  </View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: hp(1.6) }}>
+                    <View style={{ flex: 1, alignItems: 'center' }}>
+                      <Text style={{ color: theme.white, fontSize: hp(6.6), fontFamily: fontFamilies.bold }}>{_mm}</Text>
+                      <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: hp(2.1), fontFamily: fontFamilies.normal }}>Voice minutes</Text>
+                    </View>
+                    <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: hp(1.9), fontFamily: fontFamilies.normal }}>or</Text>
+                    <View style={{ flex: 1, alignItems: 'center' }}>
+                      <Text style={{ color: theme.white, fontSize: hp(6.6), fontFamily: fontFamilies.bold }}>{_mt}</Text>
+                      <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: hp(2.1), fontFamily: fontFamilies.normal }}>Outgoing texts</Text>
+                    </View>
+                  </View>
                 </View>
-                <Text style={{ color: 'rgba(255,255,255,0.3)', fontSize: hp(1.3), fontFamily: fontFamilies.normal, textAlign: 'center', marginTop: hp(0.8) }}>Uses your member minutes</Text>
+                <View style={{ flexDirection: 'row', gap: wp(5) }}>
+                  <TouchableOpacity onPress={handleCall} disabled={_busy} activeOpacity={0.85} style={{ flex: 1, height: hp(5.5), borderRadius: hp(1.4), backgroundColor: '#9EF7B4', alignItems: 'center', justifyContent: 'center', opacity: _busy ? 0.6 : 1 }}>
+                    <Text style={{ color: '#000', fontSize: hp(2.2), fontFamily: fontFamilies.medium }}>Start voice</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={handleChat} disabled={_busy} activeOpacity={0.85} style={{ flex: 1, height: hp(5.5), borderRadius: hp(1.4), borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(0,0,0,0.25)', alignItems: 'center', justifyContent: 'center', opacity: _busy ? 0.6 : 1 }}>
+                    <Text style={{ color: theme.white, fontSize: hp(2.2), fontFamily: fontFamilies.medium }}>Start chat</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             );
           })() : (walletBalance?.currency ?? 0) > 0 || walletBalance?.hasPaymentMethod ? (
