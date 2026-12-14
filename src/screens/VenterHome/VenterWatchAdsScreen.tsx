@@ -200,7 +200,13 @@ const VenterWatchAdsScreen = () => {
           ? '5 free voice minutes added to your Wallet!'
           : '20 free chat messages added to your Wallet!',
       );
-      setTimeout(() => (navigation as any).navigate(routes.venterHome), 1800);
+      setTimeout(() => {
+        try {
+          (navigation as any).navigate(routes.venterHomeTab, { screen: routes.venterHome });
+        } catch (_e) {
+          (navigation as any).goBack();
+        }
+      }, 1500);
     } catch (e: any) {
       const msg = String(e?.response?.data?.message || e?.response?.data?.error || e?.message || '');
       if (/already|once|daily|limit|tomorrow/i.test(msg)) {
