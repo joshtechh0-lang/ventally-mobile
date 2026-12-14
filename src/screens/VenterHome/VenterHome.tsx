@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import apiInstance from '../../api/apiInstance';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { View, Text, StyleSheet, TouchableOpacity, Image, TextInput, ScrollView, FlatList, ActivityIndicator, BackHandler , Linking } from 'react-native';
 import { useAvailability } from '../../api/apiHooks/useAvailability';
@@ -100,6 +101,7 @@ const VenterHome = () => {
   const [availableMins, setAvailableMins] = useState<number>(0);
   const [activeSubscription, setActiveSubscription] = useState<any>(null);
   const [subLoaded, setSubLoaded] = useState(false);
+  const [adClaimedToday, setAdClaimedToday] = useState(false);
   const dispatch = useDispatch()
   const { getSubscription, getBalance } = useWallet();
 
@@ -174,6 +176,25 @@ const VenterHome = () => {
     { id: 'anxious', icon: axiousIcon, label: t('VenterHome.moods.anxious') },
     { id: 'mad', icon: madIcon, label: t('VenterHome.moods.mad') },
   ];
+
+  // Has the user already claimed today's ad reward? (hide free-ad boxes if so)
+  useFocusEffect(
+    React.useCallback(() => {
+      let live = true;
+      (async () => {
+        let claimed = false;
+        try {
+          claimed = (await AsyncStorage.getItem('ventally_ad_claimed_day')) === new Date().toISOString().slice(0, 10);
+        } catch {}
+        if (live && claimed) setAdClaimedToday(true);
+        try {
+          const r: any = await apiInstance.get('ads/status');
+          if (live) setAdClaimedToday(claimed || !!r?.data?.claimedToday);
+        } catch {}
+      })();
+      return () => { live = false; };
+    }, []),
+  );
 
   // Fetch today's mood and stats on focus
   useFocusEffect(
@@ -723,7 +744,7 @@ const handleChat = async () => {
                 </TouchableOpacity>
               </View>
               {/* Try 5 minutes free banner */}
-              <TouchableOpacity
+              {!adClaimedToday && (<TouchableOpacity
                 onPress={() => (navigation as any).navigate(routes.venterAddFunds)}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: wp(3), backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: hp(2), padding: hp(1.8), marginTop: hp(1.5), borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.1)' }}
               >
@@ -735,7 +756,7 @@ const handleChat = async () => {
                   <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: hp(1.4), fontFamily: fontFamilies.normal }}>Watch 3 ads to unlock</Text>
                 </View>
                 <Text style={{ color: 'rgba(255,255,255,0.3)', fontSize: hp(2) }}>›</Text>
-              </TouchableOpacity>
+              </TouchableOpacity>)}
               {(walletBalance?.ad_minutes ?? 0) > 0 && (
                 <TouchableOpacity onPress={handleCall} style={{ marginTop: hp(1.5), flexDirection: 'row', alignItems: 'center', gap: wp(3), backgroundColor: 'rgba(76,175,80,0.1)', borderRadius: hp(2), padding: hp(1.5), borderWidth: 0.5, borderColor: 'rgba(76,175,80,0.25)' }}>
                   <Text style={{ fontSize: hp(2) }}>🎁</Text>
@@ -749,6 +770,12 @@ const handleChat = async () => {
           ) : isFreeEmpty ? (
             /* FREE USER with no minutes: simple card */
             <View style={{ borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', borderRadius: hp(1.4), paddingHorizontal: wp(3.3), paddingTop: hp(2), paddingBottom: hp(2.4), backgroundColor: 'rgba(255,255,255,0.02)' }}>
+              {adClaimedToday ? (
+                <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: hp(1.9), fontFamily: fontFamilies.normal, textAlign: 'center', marginTop: hp(0.5) }}>
+                  You've claimed today's free minutes. New ads unlock tomorrow.
+                </Text>
+              ) : (
+                <>
               <TouchableOpacity
                 onPress={() => (navigation as any).navigate(routes.venterAddFunds)}
                 activeOpacity={0.85}
@@ -759,6 +786,8 @@ const handleChat = async () => {
               <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: hp(1.9), fontFamily: fontFamilies.normal, textAlign: 'center', marginTop: hp(1.6) }}>
                 Watch 3 ads to unlock 5 minutes.
               </Text>
+                </>
+              )}
               <TouchableOpacity onPress={() => (navigation as any).navigate(routes.venterAddFunds)} style={{ alignSelf: 'center', marginTop: hp(1) }}>
                 <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: hp(1.9), fontFamily: fontFamilies.normal, textDecorationLine: 'underline' }}>See paid options</Text>
               </TouchableOpacity>
@@ -767,7 +796,7 @@ const handleChat = async () => {
             /* AD USER state */
             <View>
               {/* Try for free banner */}
-              <TouchableOpacity
+              {!adClaimedToday && (<TouchableOpacity
                 onPress={() => (navigation as any).navigate(routes.venterAddFunds)}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: wp(3), backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: hp(2), padding: hp(1.8), marginBottom: hp(1.5), borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.1)' }}
               >
@@ -779,7 +808,7 @@ const handleChat = async () => {
                   <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: hp(1.4), fontFamily: fontFamilies.normal }}>Watch 3 ads to unlock</Text>
                 </View>
                 <Text style={{ color: 'rgba(255,255,255,0.3)', fontSize: hp(2) }}>›</Text>
-              </TouchableOpacity>
+              </TouchableOpacity>)}
               <View style={styles.ventButtons}>
                 <TouchableOpacity onPress={handleCall} style={{ flex: 1, backgroundColor: '#B8F5D0', borderRadius: hp(2), paddingVertical: hp(2.2), paddingHorizontal: wp(3), flexDirection: 'row', alignItems: 'center', gap: wp(2) }}>
                   <Image source={callIcon} style={{ width: hp(2.4), height: hp(2.4), tintColor: '#000', resizeMode: 'contain' }} />
