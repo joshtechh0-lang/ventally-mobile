@@ -672,7 +672,7 @@ const handleChat = async () => {
             const _busy = loadingStartCall || loadingStartChat;
             return (
               <View>
-                <View style={{ borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', borderRadius: hp(2.4), paddingHorizontal: wp(5), paddingTop: hp(2), paddingBottom: hp(2.2), backgroundColor: 'rgba(255,255,255,0.03)', marginBottom: hp(3) }}>
+                <GlassWrapper bordered opacity={0.06} radius={hp(2.4)} style={{ marginBottom: hp(3) }} glassStyles={{ paddingHorizontal: wp(5), paddingTop: hp(2), paddingBottom: hp(2.2), borderColor: 'rgba(255,255,255,0.35)' }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: hp(1.9), fontFamily: fontFamilies.normal }}>Member balance</Text>
                     <TouchableOpacity onPress={() => (navigation as any).navigate(routes.venterAddFunds)}>
@@ -690,7 +690,7 @@ const handleChat = async () => {
                       <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: hp(2.1), fontFamily: fontFamilies.normal }}>Outgoing texts</Text>
                     </View>
                   </View>
-                </View>
+                </GlassWrapper>
                 <View style={{ flexDirection: 'row', gap: wp(5) }}>
                   <TouchableOpacity onPress={handleCall} disabled={_busy} activeOpacity={0.85} style={{ flex: 1, height: hp(5.5), borderRadius: hp(1.4), backgroundColor: '#9EF7B4', alignItems: 'center', justifyContent: 'center', opacity: _busy ? 0.6 : 1 }}>
                     <Text style={{ color: '#000', fontSize: hp(2.2), fontFamily: fontFamilies.medium }}>Start voice</Text>
