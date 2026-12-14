@@ -25,6 +25,7 @@ interface HomeHeaderProps {
   onLeftPress?: () => void;
   onRightPress?: () => void;
   admin?: boolean;
+  hideGreetingSubtitle?: boolean;
 }
 
 const HomeHeader: React.FC<HomeHeaderProps> = ({
@@ -36,6 +37,7 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({
   onLeftPress,
   onRightPress,
   admin = false,
+  hideGreetingSubtitle = false,
 }) => {
   const { theme } = useTheme();
   const { t } = useTranslation();
@@ -169,7 +171,7 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({
           ) : user?.role === 'venter' || user?.userType === 'venter' ? (
             <View >
               <Text style={styles.greeting}>{t('VenterHome.greeting', { name })}</Text>
-              <Text style={styles.subtitle}>{t('VenterHome.subtitle')}</Text>
+              {!hideGreetingSubtitle && <Text style={styles.subtitle}>{t('VenterHome.subtitle')}</Text>}
             </View>
           ) : (
             null

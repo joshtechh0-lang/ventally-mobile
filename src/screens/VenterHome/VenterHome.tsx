@@ -577,6 +577,7 @@ const handleChat = async () => {
     <HomeWrapper>
       {/* Header */}
       <HomeHeader
+        hideGreetingSubtitle={isFreeEmpty}
         leftIcon={logoWithText}
         rightIcon={notification}
         onRightPress={() => {
@@ -618,10 +619,10 @@ const handleChat = async () => {
         </GlassWrapper> */}
         {/* Page heading */}
         <View style={{ marginBottom: hp(2.5) }}>
-          <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(3.2), color: theme.white, marginBottom: hp(0.5) }}>
+          <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(3.6), color: theme.white, marginBottom: hp(0.5) }}>
             Start a session
           </Text>
-          <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.8), color: 'rgba(255,255,255,0.6)' }}>
+          <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.9), color: 'rgba(255,255,255,0.6)' }}>
             Connect with a listener by voice or chat.
           </Text>
         </View>
@@ -722,13 +723,13 @@ const handleChat = async () => {
             </View>
           ) : isFreeEmpty ? (
             /* FREE USER with no minutes: simple card */
-            <View style={{ borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', borderRadius: hp(2.5), padding: hp(2), backgroundColor: 'rgba(255,255,255,0.02)' }}>
+            <View style={{ borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', borderRadius: hp(1.4), paddingHorizontal: wp(3.3), paddingTop: hp(2), paddingBottom: hp(2.4), backgroundColor: 'rgba(255,255,255,0.02)' }}>
               <TouchableOpacity
                 onPress={() => (navigation as any).navigate(routes.venterAddFunds)}
                 activeOpacity={0.85}
-                style={{ backgroundColor: '#7258A8', borderRadius: hp(2), paddingVertical: hp(2), alignItems: 'center' }}
+                style={{ backgroundColor: '#755DA7', borderRadius: hp(1.4), height: hp(5.5), justifyContent: 'center', alignItems: 'center' }}
               >
-                <Text style={{ color: theme.white, fontSize: hp(2.2), fontFamily: fontFamilies.medium }}>Get 5 free minutes</Text>
+                <Text style={{ color: theme.white, fontSize: hp(2), fontFamily: fontFamilies.medium }}>Get 5 free minutes</Text>
               </TouchableOpacity>
               <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: hp(1.9), fontFamily: fontFamilies.normal, textAlign: 'center', marginTop: hp(1.6) }}>
                 Watch 3 ads to unlock 5 minutes.
