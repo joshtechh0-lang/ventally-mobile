@@ -99,6 +99,7 @@ const VenterHome = () => {
   const [walletBalance, setWalletBalance] = useState<any>(null);
   const [availableMins, setAvailableMins] = useState<number>(0);
   const [activeSubscription, setActiveSubscription] = useState<any>(null);
+  const [subLoaded, setSubLoaded] = useState(false);
   const dispatch = useDispatch()
   const { getSubscription, getBalance } = useWallet();
 
@@ -117,7 +118,8 @@ const VenterHome = () => {
     getSubscription().then((res: any) => {
       const sub = res?.data?.subscription ?? res?.subscription ?? null;
       setActiveSubscription(sub);
-    }).catch(() => {});
+      setSubLoaded(true);
+    }).catch(() => { setSubLoaded(true); });
   }, []);
   const [loadingStartCall, setLoadingStartCall] = useState(false);
   const [loadingStartChat, setLoadingStartChat] = useState(false);
@@ -565,6 +567,12 @@ const handleChat = async () => {
     },
   });
 
+  // Free user with nothing to spend yet: show the simple "Get 5 free minutes" card
+  const _isMember = activeSubscription?.status === 'active';
+  const _hasPayg = (walletBalance?.currency ?? 0) > 0 || !!walletBalance?.hasPaymentMethod;
+  const _mins = Math.floor(Math.max(walletMinutes ?? 0, availableMins));
+  const isFreeEmpty = subLoaded && walletBalance !== null && !_isMember && !_hasPayg && _mins <= 0;
+
   return (
     <HomeWrapper>
       {/* Header */}
@@ -620,13 +628,13 @@ const handleChat = async () => {
         {/* Start a Session — 3 states */}
         <View style={styles.ventSection}>
           {/* 24/7 badge */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(1.5), alignSelf: 'flex-end', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: hp(3), paddingHorizontal: wp(3), paddingVertical: hp(0.6), marginBottom: hp(1.5) }}>
+          {!isFreeEmpty && <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(1.5), alignSelf: 'flex-end', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: hp(3), paddingHorizontal: wp(3), paddingVertical: hp(0.6), marginBottom: hp(1.5) }}>
             <View style={{ width: hp(0.9), height: hp(0.9), borderRadius: hp(0.5), backgroundColor: '#4ade80' }} />
             <Text style={{ color: 'rgba(255,255,255,0.55)', fontSize: hp(1.4), fontFamily: fontFamilies.normal }}>24/7</Text>
-          </View>
+          </View>}
 
           {/* Minutes available (all users) */}
-          {(() => {
+          {!isFreeEmpty && (() => {
             const isMember = activeSubscription?.status === 'active';
             const memberMins = availableMins > 0 ? availableMins : (walletBalance?.member_minutes ?? activeSubscription?.remainingMinutes ?? walletMinutes ?? 0);
             const rolloverMins = walletBalance?.rollover_minutes ?? 0;
@@ -711,6 +719,23 @@ const handleChat = async () => {
                   </View>
                 </TouchableOpacity>
               )}
+            </View>
+          ) : isFreeEmpty ? (
+            /* FREE USER with no minutes: simple card */
+            <View style={{ borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', borderRadius: hp(2.5), padding: hp(2), backgroundColor: 'rgba(255,255,255,0.02)' }}>
+              <TouchableOpacity
+                onPress={() => (navigation as any).navigate(routes.venterAddFunds)}
+                activeOpacity={0.85}
+                style={{ backgroundColor: '#7258A8', borderRadius: hp(2), paddingVertical: hp(2), alignItems: 'center' }}
+              >
+                <Text style={{ color: theme.white, fontSize: hp(2.2), fontFamily: fontFamilies.medium }}>Get 5 free minutes</Text>
+              </TouchableOpacity>
+              <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: hp(1.9), fontFamily: fontFamilies.normal, textAlign: 'center', marginTop: hp(1.6) }}>
+                Watch 3 ads to unlock 5 minutes.
+              </Text>
+              <TouchableOpacity onPress={() => (navigation as any).navigate(routes.venterAddFunds)} style={{ alignSelf: 'center', marginTop: hp(1) }}>
+                <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: hp(1.9), fontFamily: fontFamilies.normal, textDecorationLine: 'underline' }}>See paid options</Text>
+              </TouchableOpacity>
             </View>
           ) : (
             /* AD USER state */
