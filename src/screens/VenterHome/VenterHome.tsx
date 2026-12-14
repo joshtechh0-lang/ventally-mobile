@@ -628,7 +628,7 @@ const handleChat = async () => {
           {/* Minutes available (all users) */}
           {(() => {
             const isMember = activeSubscription?.status === 'active';
-            const memberMins = walletBalance?.member_minutes ?? walletMinutes ?? 0;
+            const memberMins = availableMins > 0 ? availableMins : (walletBalance?.member_minutes ?? activeSubscription?.remainingMinutes ?? walletMinutes ?? 0);
             const rolloverMins = walletBalance?.rollover_minutes ?? 0;
             const totalMins = isMember
               ? Math.floor(memberMins + rolloverMins)
