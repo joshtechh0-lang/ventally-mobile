@@ -40,7 +40,7 @@ const STATUS_LABEL: Record<string, string> = {
   ringing: 'Unanswered',
   active: 'In Session',
   ended: 'Completed',
-  declined: 'Declined',
+  declined: 'Missed',
   cancelled: 'Missed',
 };
 
@@ -49,7 +49,7 @@ const STATUS_COLOR: Record<string, string> = {
   ringing: '#FF9800',      // orange
   active: '#2196F3',       // blue
   ended: '#9E9E9E',        // grey
-  declined: '#F44336',     // red
+  declined: '#9E9E9E',     // grey (a request nobody took, not an error)
   cancelled: '#9E9E9E',    // grey
 };
 
