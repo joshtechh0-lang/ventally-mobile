@@ -88,6 +88,7 @@ const LogIn = () => {
       if (!ENABLE_ADMIN_FLOW) { dispatch(logout()); toastError({ text: t('Errors.adminUnavailableOnMobile') }); return; }
       (navigation as any).navigate(routes.adminHomeTab);
     }
+    else { dispatch(logout()); toastError({ text: 'This account type is not supported in the app.' }); }
   };
 
   const handleLogIn = async () => {
