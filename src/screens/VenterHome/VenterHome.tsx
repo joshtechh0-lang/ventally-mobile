@@ -639,8 +639,8 @@ const handleChat = async () => {
           </TouchableOpacity>
         </GlassWrapper> */}
         {/* Page heading */}
-        <View style={{ marginBottom: hp(2.5) }}>
-          <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(3.6), color: theme.white, marginBottom: hp(0.5) }}>
+        <View style={{ marginTop: -hp(1.6), marginBottom: hp(2) }}>
+          <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(2.8), color: theme.white, marginBottom: hp(0.5) }}>
             Start a session
           </Text>
           {!_isMember && <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.9), color: 'rgba(255,255,255,0.6)' }}>
