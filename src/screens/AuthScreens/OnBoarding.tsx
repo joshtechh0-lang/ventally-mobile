@@ -341,27 +341,13 @@ const OnBoarding = () => {
 
           {/* Role picker */}
           <View>
-            <Text style={styles.roleSectionTitle}>I want to…</Text>
-            <View style={styles.roleRow}>
-              <TouchableOpacity
-                style={[styles.roleCard]}
-                onPress={() => handleSelectRole('venter')}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.roleEmoji}>💬</Text>
-                <Text style={styles.roleLabel}>Get Support</Text>
-                <Text style={styles.roleDesc}>Talk to someone who listens</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.roleCard]}
-                onPress={() => handleSelectRole('listener')}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.roleEmoji}>🎧</Text>
-                <Text style={styles.roleLabel}>Become a Guide</Text>
-                <Text style={styles.roleDesc}>Support others & earn</Text>
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity
+              style={{ backgroundColor: '#B8F5D0', borderRadius: hp(1.6), height: hp(6), alignItems: 'center', justifyContent: 'center', marginBottom: hp(2) }}
+              onPress={() => navigation.navigate(routes.signUp as never)}
+              activeOpacity={0.85}
+            >
+              <Text style={{ color: '#000', fontSize: hp(2.1), fontFamily: fontFamilies.medium }}>Get started</Text>
+            </TouchableOpacity>
 
             {/* Testimonials */}
             <View style={styles.testimonialCard}>
