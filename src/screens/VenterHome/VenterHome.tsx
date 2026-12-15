@@ -30,6 +30,9 @@ import { SESSION_COST } from '../../constants/payment';
 import { useWallet } from '../../api/apiHooks/useWallet';
 import { toastError } from '../../utils/toast';
 
+// Brittania's mockups show only the session card + Mood Check In. Set true to bring back the welcome card, reflections and trends sections.
+const SHOW_HOME_EXTRAS = false;
+
 const VenterHome = () => {
   // Add hardware back press listener to exit app
   // useFocusEffect(
@@ -740,7 +743,7 @@ const handleChat = async () => {
         </View>
 
         {/* Guided first action for new users — shown above Mood Check In */}
-        {!selectedMood && reflections.length === 0 && (
+        {SHOW_HOME_EXTRAS && !selectedMood && reflections.length === 0 && (
           <View style={{ backgroundColor: 'rgba(167,139,250,0.1)', borderRadius: hp(2), padding: hp(2), marginBottom: hp(2), borderWidth: 0.5, borderColor: 'rgba(167,139,250,0.3)' }}>
             <Text style={{ color: theme.white, fontSize: hp(1.8), fontFamily: fontFamilies.semiBold, marginBottom: hp(0.5) }}>
               {t('VenterHome.guidedFirstAction')}
@@ -810,6 +813,7 @@ const handleChat = async () => {
         </View>
 
         {/* Reflections Section */}
+        {SHOW_HOME_EXTRAS && (
         <View style={styles.reflectionsSection}>
           {reflections.length > 0 && (
             <>
@@ -876,8 +880,10 @@ const handleChat = async () => {
             <Image source={chevronIcon} style={{ width: hp(2.4), height: hp(2.4), resizeMode: 'contain', transform: [{ rotate: '-90deg' }] }} />
           </TouchableOpacity>
         </View>
+        )}
 
         {/* Mood Chart Section */}
+        {SHOW_HOME_EXTRAS && (
         <View style={styles.chartSection}>
           <MoodChart
             title={t('VenterHome.moodOverTime')}
@@ -886,6 +892,7 @@ const handleChat = async () => {
             containerStyle={styles.chartContainer}
           />
         </View>
+        )}
       </ScrollView>
       <WalkthroughModal
         visible={showVenterWalkthrough}
