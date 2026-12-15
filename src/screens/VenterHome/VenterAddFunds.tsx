@@ -11,7 +11,7 @@ import {
     Platform,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import {
     RewardedInterstitialAd,
     RewardedAdEventType,
@@ -104,6 +104,7 @@ function useRewardedAd() {
 const VenterAddFunds = () => {
     const { theme } = useTheme();
     const navigation = useNavigation();
+    const _route: any = useRoute();
 
     // Cards view state
     const [loading, setLoading] = useState(false);
@@ -111,7 +112,7 @@ const VenterAddFunds = () => {
     const [showCardModal, setShowCardModal] = useState(false);
 
     // Ads view state
-    const [showAdsView, setShowAdsView] = useState(false);
+    const [showAdsView, setShowAdsView] = useState(!!_route?.params?.openAds);
     const [adsLoaded, setAdsLoaded] = useState(false);
     const [adsWatched, setAdsWatched] = useState(0);
     const [watching, setWatching] = useState(false);
@@ -206,7 +207,13 @@ const VenterAddFunds = () => {
                     ? '5 free voice minutes added to your Wallet!'
                     : '20 free chat messages added to your Wallet!',
             );
-            setTimeout(() => (navigation as any).navigate(routes.venterHome), 1800);
+            setTimeout(() => {
+                try {
+                    (navigation as any).navigate(routes.venterHomeTab, { screen: routes.venterHome });
+                } catch (_e) {
+                    (navigation as any).goBack();
+                }
+            }, 1500);
         } catch (e: any) {
             const msg = String(e?.response?.data?.message || e?.response?.data?.error || e?.message || '');
             if (e?.response?.status === 409 || /already|once|daily|limit|tomorrow/i.test(msg)) {

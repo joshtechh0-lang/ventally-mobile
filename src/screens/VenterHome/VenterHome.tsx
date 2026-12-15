@@ -598,7 +598,7 @@ const handleChat = async () => {
     <HomeWrapper>
       {/* Header */}
       <HomeHeader
-        hideGreetingSubtitle={isFreeEmpty || _isMember}
+        hideGreetingSubtitle
         leftIcon={logoWithText}
         rightIcon={notification}
         onRightPress={() => {
@@ -649,43 +649,6 @@ const handleChat = async () => {
         </View>
         {/* Start a Session — 3 states */}
         <View style={styles.ventSection}>
-          {/* 24/7 badge */}
-          {!isFreeEmpty && !_isMember && <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(1.5), alignSelf: 'flex-end', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: hp(3), paddingHorizontal: wp(3), paddingVertical: hp(0.6), marginBottom: hp(1.5) }}>
-            <View style={{ width: hp(0.9), height: hp(0.9), borderRadius: hp(0.5), backgroundColor: '#4ade80' }} />
-            <Text style={{ color: 'rgba(255,255,255,0.55)', fontSize: hp(1.4), fontFamily: fontFamilies.normal }}>24/7</Text>
-          </View>}
-
-          {/* Minutes available (all users) */}
-          {!isFreeEmpty && !_isMember && (() => {
-            const isMember = activeSubscription?.status === 'active';
-            const memberMins = availableMins > 0 ? availableMins : (walletBalance?.member_minutes ?? activeSubscription?.remainingMinutes ?? walletMinutes ?? 0);
-            const rolloverMins = walletBalance?.rollover_minutes ?? 0;
-            const totalMins = isMember
-              ? Math.floor(memberMins + rolloverMins)
-              : Math.floor(Math.max(walletMinutes ?? 0, availableMins));
-            const adMins = walletBalance?.ad_minutes ?? 0;
-            const sub = isMember
-              ? (rolloverMins > 0 ? `${memberMins} monthly minutes + ${rolloverMins} rolled over` : `${memberMins} monthly minutes`)
-              : (adMins > 0 ? `${adMins} free minutes from ads` : 'Watch ads or subscribe to add minutes');
-            return (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(3), backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: hp(2), paddingVertical: hp(1.8), paddingHorizontal: wp(4), marginBottom: hp(1.5), borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
-                <Image source={timeIcon} style={{ width: hp(4), height: hp(4), resizeMode: 'contain' }} />
-                <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: 'rgba(255,255,255,0.25)' }} />
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: hp(1.7), fontFamily: fontFamilies.normal }}>
-                    {isMember ? 'Member balance' : 'Minutes balance'}
-                  </Text>
-                  <Text style={{ color: theme.white, fontSize: hp(2.8), fontFamily: fontFamilies.bold, marginTop: hp(0.2) }}>
-                    {totalMins} minutes available
-                  </Text>
-                  <Text style={{ color: 'rgba(255,255,255,0.55)', fontSize: hp(1.6), fontFamily: fontFamilies.normal, marginTop: hp(0.2) }}>
-                    {sub}
-                  </Text>
-                </View>
-              </View>
-            );
-          })()}
-
           {/* SUBSCRIBER state */}
           {activeSubscription?.status === 'active' ? (() => {
             const _mm = Math.floor(availableMins > 0 ? availableMins : (walletBalance?.member_minutes ?? activeSubscription?.remainingMinutes ?? walletMinutes ?? 0));
@@ -722,112 +685,57 @@ const handleChat = async () => {
                 </View>
               </View>
             );
-          })() : (walletBalance?.currency ?? 0) > 0 || walletBalance?.hasPaymentMethod ? (
-            /* PAYG state */
-            <View>
-              <View style={styles.ventButtons}>
-                <TouchableOpacity onPress={handleCall} style={{ flex: 1, backgroundColor: '#B8F5D0', borderRadius: hp(2), paddingVertical: hp(2.2), paddingHorizontal: wp(3), flexDirection: 'row', alignItems: 'center', gap: wp(2) }}>
-                  <Image source={callIcon} style={{ width: hp(2.4), height: hp(2.4), tintColor: '#000', resizeMode: 'contain' }} />
-                  <View style={{ width: 1, height: hp(3.5), backgroundColor: 'rgba(0,0,0,0.15)' }} />
-                  <View>
-                    <Text style={{ color: '#000', fontSize: hp(1.8), fontFamily: fontFamilies.bold }}>Start voice</Text>
-                    <Text style={{ color: 'rgba(0,0,0,0.5)', fontSize: hp(1.3), fontFamily: fontFamilies.normal }}>$0.69/min</Text>
+          })() : (
+            /* NON-MEMBER state (free / ad minutes / pay as you go) */
+            (() => {
+              const _busy2 = loadingStartCall || loadingStartChat;
+              const _have = Math.floor(Math.max(walletMinutes ?? 0, availableMins));
+              const _label = adClaimedToday && _have > 0
+                ? `${_have} free minutes available · Pay as you go`
+                : adClaimedToday ? 'Pay as you go' : 'Skip the ads · Pay as you go';
+              const _outBtn = { flex: 1, height: hp(8), borderRadius: hp(2.2), borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(0,0,0,0.25)', flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: wp(3.5), gap: wp(3), opacity: _busy2 ? 0.6 : 1 };
+              return (
+                <View>
+                  {!adClaimedToday && (
+                    <>
+                      <TouchableOpacity
+                        onPress={() => (navigation as any).navigate(routes.venterAddFunds, { openAds: true })}
+                        activeOpacity={0.85}
+                        style={{ height: hp(6.8), borderRadius: hp(1.8), backgroundColor: '#9EF7B4', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: wp(3) }}
+                      >
+                        <Image source={callIcon} style={{ width: hp(3), height: hp(3), tintColor: '#000', resizeMode: 'contain' }} />
+                        <Text style={{ color: '#000', fontSize: hp(2.4), fontFamily: fontFamilies.medium }}>Get a free session</Text>
+                      </TouchableOpacity>
+                      <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: hp(1.7), fontFamily: fontFamilies.normal, textAlign: 'center', marginTop: hp(1) }}>
+                        Watch 3 ads for 5 voice minutes or 20 chat messages.
+                      </Text>
+                    </>
+                  )}
+                  <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: hp(2), fontFamily: fontFamilies.medium, marginTop: hp(adClaimedToday ? 0 : 3.2), marginBottom: hp(1.6) }}>{_label}</Text>
+                  <View style={{ flexDirection: 'row', gap: wp(4) }}>
+                    <TouchableOpacity onPress={handleCall} disabled={_busy2} activeOpacity={0.85} style={_outBtn}>
+                      <Image source={callIcon} style={{ width: hp(3), height: hp(3), tintColor: '#fff', resizeMode: 'contain' }} />
+                      <View style={{ width: 1, height: hp(4.5), backgroundColor: 'rgba(255,255,255,0.35)' }} />
+                      <View style={{ flexShrink: 1 }}>
+                        <Text style={{ color: theme.white, fontSize: hp(2.1), fontFamily: fontFamilies.medium }}>Start voice</Text>
+                        <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: hp(1.7), fontFamily: fontFamilies.normal }}>$0.69/min</Text>
+                      </View>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={handleChat} disabled={_busy2} activeOpacity={0.85} style={_outBtn}>
+                      <Image source={chatMessages} style={{ width: hp(3), height: hp(3), tintColor: '#fff', resizeMode: 'contain' }} />
+                      <View style={{ width: 1, height: hp(4.5), backgroundColor: 'rgba(255,255,255,0.35)' }} />
+                      <View style={{ flexShrink: 1 }}>
+                        <Text style={{ color: theme.white, fontSize: hp(2.1), fontFamily: fontFamilies.medium }}>Start chat</Text>
+                        <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: hp(1.7), fontFamily: fontFamilies.normal }}>$0.39/message</Text>
+                      </View>
+                    </TouchableOpacity>
                   </View>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={handleChat} style={{ flex: 1, backgroundColor: '#B8F5D0', borderRadius: hp(2), paddingVertical: hp(2.2), paddingHorizontal: wp(3), flexDirection: 'row', alignItems: 'center', gap: wp(2) }}>
-                  <Image source={chatMessages} style={{ width: hp(2.4), height: hp(2.4), tintColor: '#000', resizeMode: 'contain' }} />
-                  <View style={{ width: 1, height: hp(3.5), backgroundColor: 'rgba(0,0,0,0.15)' }} />
-                  <View>
-                    <Text style={{ color: '#000', fontSize: hp(1.8), fontFamily: fontFamilies.bold }}>Start chat</Text>
-                    <Text style={{ color: 'rgba(0,0,0,0.5)', fontSize: hp(1.3), fontFamily: fontFamilies.normal }}>$0.39/msg</Text>
-                  </View>
-                </TouchableOpacity>
-              </View>
-              {/* Try 5 minutes free banner */}
-              {!adClaimedToday && (<TouchableOpacity
-                onPress={() => (navigation as any).navigate(routes.venterAddFunds)}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: wp(3), backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: hp(2), padding: hp(1.8), marginTop: hp(1.5), borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.1)' }}
-              >
-                <View style={{ width: hp(5), height: hp(5), borderRadius: hp(1.5), backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ fontSize: hp(2.2) }}>▶</Text>
+                  <TouchableOpacity onPress={() => (navigation as any).navigate(routes.venterAddFunds)} style={{ alignSelf: 'flex-start', marginTop: hp(2.2) }}>
+                    <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: hp(2.1), fontFamily: fontFamilies.normal, textDecorationLine: 'underline' }}>See membership options</Text>
+                  </TouchableOpacity>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: 'rgba(255,255,255,0.95)', fontSize: hp(1.7), fontFamily: fontFamilies.semiBold }}>Try 5 minutes free</Text>
-                  <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: hp(1.4), fontFamily: fontFamilies.normal }}>Watch 3 ads to unlock</Text>
-                </View>
-                <Text style={{ color: 'rgba(255,255,255,0.3)', fontSize: hp(2) }}>›</Text>
-              </TouchableOpacity>)}
-              {(walletBalance?.ad_minutes ?? 0) > 0 && (
-                <TouchableOpacity onPress={handleCall} style={{ marginTop: hp(1.5), flexDirection: 'row', alignItems: 'center', gap: wp(3), backgroundColor: 'rgba(76,175,80,0.1)', borderRadius: hp(2), padding: hp(1.5), borderWidth: 0.5, borderColor: 'rgba(76,175,80,0.25)' }}>
-                  <Text style={{ fontSize: hp(2) }}>🎁</Text>
-                  <View>
-                    <Text style={{ color: '#4CAF50', fontSize: hp(1.6), fontFamily: fontFamilies.semiBold }}>Use your reward</Text>
-                    <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: hp(1.3), fontFamily: fontFamilies.normal }}>{walletBalance.ad_minutes} free minutes earned</Text>
-                  </View>
-                </TouchableOpacity>
-              )}
-            </View>
-          ) : isFreeEmpty ? (
-            /* FREE USER with no minutes: simple card */
-            <View style={{ borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', borderRadius: hp(1.4), paddingHorizontal: wp(3.3), paddingTop: hp(2), paddingBottom: hp(2.4), backgroundColor: 'rgba(255,255,255,0.02)' }}>
-              {adClaimedToday ? (
-                <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: hp(1.9), fontFamily: fontFamilies.normal, textAlign: 'center', marginTop: hp(0.5) }}>
-                  You've claimed today's free minutes. New ads unlock tomorrow.
-                </Text>
-              ) : (
-                <>
-              <TouchableOpacity
-                onPress={() => (navigation as any).navigate(routes.venterAddFunds)}
-                activeOpacity={0.85}
-                style={{ backgroundColor: '#755DA7', borderRadius: hp(1.4), height: hp(5.5), justifyContent: 'center', alignItems: 'center' }}
-              >
-                <Text style={{ color: theme.white, fontSize: hp(2), fontFamily: fontFamilies.medium }}>Get 5 free minutes</Text>
-              </TouchableOpacity>
-              <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: hp(1.9), fontFamily: fontFamilies.normal, textAlign: 'center', marginTop: hp(1.6) }}>
-                Watch 3 ads to unlock 5 minutes.
-              </Text>
-                </>
-              )}
-              <TouchableOpacity onPress={() => (navigation as any).navigate(routes.venterAddFunds)} style={{ alignSelf: 'center', marginTop: hp(1) }}>
-                <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: hp(1.9), fontFamily: fontFamilies.normal, textDecorationLine: 'underline' }}>See paid options</Text>
-              </TouchableOpacity>
-            </View>
-          ) : (
-            /* AD USER state */
-            <View>
-              {/* Try for free banner */}
-              {!adClaimedToday && (<TouchableOpacity
-                onPress={() => (navigation as any).navigate(routes.venterAddFunds)}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: wp(3), backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: hp(2), padding: hp(1.8), marginBottom: hp(1.5), borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.1)' }}
-              >
-                <View style={{ width: hp(5), height: hp(5), borderRadius: hp(1.5), backgroundColor: 'rgba(167,139,250,0.2)', alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ fontSize: hp(2.2) }}>▶</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: 'rgba(255,255,255,0.95)', fontSize: hp(1.7), fontFamily: fontFamilies.semiBold }}>Try 5 minutes free</Text>
-                  <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: hp(1.4), fontFamily: fontFamilies.normal }}>Watch 3 ads to unlock</Text>
-                </View>
-                <Text style={{ color: 'rgba(255,255,255,0.3)', fontSize: hp(2) }}>›</Text>
-              </TouchableOpacity>)}
-              <View style={styles.ventButtons}>
-                <TouchableOpacity onPress={handleCall} style={{ flex: 1, backgroundColor: '#B8F5D0', borderRadius: hp(2), paddingVertical: hp(2.2), paddingHorizontal: wp(3), flexDirection: 'row', alignItems: 'center', gap: wp(2) }}>
-                  <Image source={callIcon} style={{ width: hp(2.4), height: hp(2.4), tintColor: '#000', resizeMode: 'contain' }} />
-                  <View style={{ width: 1, height: hp(3.5), backgroundColor: 'rgba(0,0,0,0.15)' }} />
-                  <View>
-                    <Text style={{ color: '#000', fontSize: hp(1.8), fontFamily: fontFamilies.bold }}>Start voice</Text>
-                    <Text style={{ color: 'rgba(0,0,0,0.5)', fontSize: hp(1.3), fontFamily: fontFamilies.normal }}>$0.69/min</Text>
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={handleChat} style={{ flex: 1, backgroundColor: '#B8F5D0', borderRadius: hp(2), paddingVertical: hp(2.2), paddingHorizontal: wp(3), flexDirection: 'row', alignItems: 'center', gap: wp(2) }}>
-                  <Image source={chatMessages} style={{ width: hp(2.4), height: hp(2.4), tintColor: '#000', resizeMode: 'contain' }} />
-                  <View style={{ width: 1, height: hp(3.5), backgroundColor: 'rgba(0,0,0,0.15)' }} />
-                  <View>
-                    <Text style={{ color: '#000', fontSize: hp(1.8), fontFamily: fontFamilies.bold }}>Start chat</Text>
-                    <Text style={{ color: 'rgba(0,0,0,0.5)', fontSize: hp(1.3), fontFamily: fontFamilies.normal }}>$0.39/msg</Text>
-                  </View>
-                </TouchableOpacity>
-              </View>
-            </View>
+              );
+            })()
           )}
         </View>
 
