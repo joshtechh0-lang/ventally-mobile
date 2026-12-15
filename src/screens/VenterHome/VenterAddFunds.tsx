@@ -155,6 +155,29 @@ const VenterAddFunds = () => {
         }
     };
 
+    // Opened from the home screen's "Pay as you go" link: show the add-card modal if no card is saved.
+    useEffect(() => {
+        if (!_route?.params?.payAsYouGo) return;
+        (async () => {
+            try {
+                const res: any = await apiInstance.get('payments/saved-methods');
+                const hasSavedCard = res?.methods?.length > 0 || res?.hasCard === true;
+                if (hasSavedCard) {
+                    (navigation as any).goBack();
+                } else {
+                    setShowCardModal(true);
+                }
+            } catch {
+                setShowCardModal(true);
+            }
+        })();
+    }, []);
+
+    const closeCardModal = () => {
+        setShowCardModal(false);
+        if (_route?.params?.payAsYouGo) (navigation as any).goBack();
+    };
+
     const handleAddCard = () => {
         setShowCardModal(false);
         (navigation as any).navigate(routes.addPaymentMethod, { from: 'VenterAddFunds' });
@@ -662,7 +685,7 @@ const VenterAddFunds = () => {
                 visible={showCardModal}
                 transparent
                 animationType="slide"
-                onRequestClose={() => setShowCardModal(false)}
+                onRequestClose={closeCardModal}
             >
                 <View style={s.modalOverlay}>
                     <LinearGradient colors={['rgba(78,88,96,0.98)', 'rgba(30,44,54,0.98)']} style={s.modalSheet}>
@@ -674,7 +697,7 @@ const VenterAddFunds = () => {
                         <TouchableOpacity style={s.modalBtn} onPress={handleAddCard} activeOpacity={0.85}>
                             <Text style={s.modalBtnText}>Add card</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity onPress={() => setShowCardModal(false)}>
+                        <TouchableOpacity onPress={closeCardModal}>
                             <Text style={s.modalCancelText}>Not now</Text>
                         </TouchableOpacity>
                     </LinearGradient>

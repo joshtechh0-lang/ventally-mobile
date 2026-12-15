@@ -693,9 +693,9 @@ const handleChat = async () => {
             (() => {
               const _busy2 = loadingStartCall || loadingStartChat;
               const _have = Math.floor(Math.max(walletMinutes ?? 0, availableMins));
-              const _label = adClaimedToday && _have > 0
-                ? `${_have} free minutes available · Pay as you go`
-                : adClaimedToday ? 'Pay as you go' : 'Skip the ads · Pay as you go';
+              const _labelPrefix = adClaimedToday && _have > 0
+                ? `${_have} free minutes available · `
+                : adClaimedToday ? '' : 'Skip the ads · ';
               const _outBtn = { flex: 1, height: hp(8), borderRadius: hp(2.2), borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(0,0,0,0.25)', flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: wp(3.5), gap: wp(3), opacity: _busy2 ? 0.6 : 1 };
               return (
                 <View>
@@ -714,7 +714,7 @@ const handleChat = async () => {
                       </Text>
                     </>
                   )}
-                  <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: hp(2), fontFamily: fontFamilies.medium, marginTop: hp(adClaimedToday ? 0 : 3.2), marginBottom: hp(1.6) }}>{_label}</Text>
+                  <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: hp(2), fontFamily: fontFamilies.medium, marginTop: hp(adClaimedToday ? 0 : 3.2), marginBottom: hp(1.6) }}>{_labelPrefix}<Text onPress={() => (navigation as any).navigate(routes.venterAddFunds, { payAsYouGo: true })} suppressHighlighting style={{ textDecorationLine: 'underline', color: theme.white }}>Pay as you go</Text></Text>
                   <View style={{ flexDirection: 'row', gap: wp(4) }}>
                     <TouchableOpacity onPress={handleCall} disabled={_busy2} activeOpacity={0.85} style={_outBtn}>
                       <Image source={callIcon} style={{ width: hp(3), height: hp(3), tintColor: '#fff', resizeMode: 'contain' }} />
