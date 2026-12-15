@@ -688,7 +688,24 @@ const handleChat = async () => {
                 </View>
               </View>
             );
-          })() : (
+          })() : (isFreeEmpty && !adClaimedToday) ? (
+            /* FRESH FREE USER (no minutes, no membership, nothing claimed today) */
+            <View style={{ borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', borderRadius: hp(1.4), paddingHorizontal: wp(3.3), paddingTop: hp(2), paddingBottom: hp(2.4), backgroundColor: 'rgba(255,255,255,0.02)' }}>
+              <TouchableOpacity
+                onPress={() => (navigation as any).navigate(routes.venterAddFunds, { openAds: true })}
+                activeOpacity={0.85}
+                style={{ backgroundColor: '#755DA7', borderRadius: hp(1.4), height: hp(5.5), justifyContent: 'center', alignItems: 'center' }}
+              >
+                <Text style={{ color: theme.white, fontSize: hp(2.2), fontFamily: fontFamilies.medium }}>Get 5 free minutes</Text>
+              </TouchableOpacity>
+              <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: hp(1.9), fontFamily: fontFamilies.normal, textAlign: 'center', marginTop: hp(1.6) }}>
+                Watch 3 ads to unlock 5 minutes.
+              </Text>
+              <TouchableOpacity onPress={() => (navigation as any).navigate(routes.venterAddFunds)} style={{ alignSelf: 'center', marginTop: hp(1) }}>
+                <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: hp(1.9), fontFamily: fontFamilies.normal, textDecorationLine: 'underline' }}>See paid options</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
             /* NON-MEMBER state (free / ad minutes / pay as you go) */
             (() => {
               const _busy2 = loadingStartCall || loadingStartChat;
