@@ -30,6 +30,7 @@ import { RootState } from '../../store';
 import { setReturnToSession, setSessionType } from '../../store/slices/callSlice';
 import { SESSION_COST } from '../../constants/payment';
 import { useWallet } from '../../api/apiHooks/useWallet';
+import { trackFunnel } from '../../utils/funnel';
 import { toastError } from '../../utils/toast';
 
 // Brittania's mockups show only the session card + Mood Check In. Set true to bring back the welcome card, reflections and trends sections.
@@ -632,6 +633,15 @@ const handleChat = async () => {
   const _mins = Math.floor(Math.max(walletMinutes ?? 0, availableMins));
   const isFreeEmpty = subLoaded && walletBalance !== null && !_isMember && !_hasPayg && _mins <= 0;
 
+  // Funnel: a free user saw the free Home (once per app session)
+  const homeViewSent = React.useRef(false);
+  useEffect(() => {
+    if (subLoaded && !_isMember && !adClaimedToday && !homeViewSent.current) {
+      homeViewSent.current = true;
+      trackFunnel('home_view');
+    }
+  }, [subLoaded, _isMember, adClaimedToday]);
+
   if (postSession) {
     return <VenterPostSession adClaimedToday={adClaimedToday} sessionParams={postSession} />;
   }
@@ -740,7 +750,7 @@ const handleChat = async () => {
               const freeCard = (kind: 'voice' | 'chat', icon: any, title: string) => (
                 <TouchableOpacity
                   key={kind}
-                  onPress={() => (navigation as any).navigate(routes.venterAddFunds, { openAds: true, rewardType: kind })}
+                  onPress={() => { trackFunnel('reward_tap', { rewardType: kind }); (navigation as any).navigate(routes.venterAddFunds, { openAds: true, rewardType: kind }); }}
                   activeOpacity={0.85}
                   style={{ flex: 1, borderRadius: hp(1.8), borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)', backgroundColor: 'rgba(0,0,0,0.2)', paddingVertical: hp(2), alignItems: 'center' }}
                 >

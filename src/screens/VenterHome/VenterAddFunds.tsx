@@ -11,6 +11,7 @@ import {
     Platform,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { trackFunnel } from '../../utils/funnel';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import {
     RewardedInterstitialAd,
@@ -241,6 +242,7 @@ const VenterAddFunds = () => {
                     const next = adsWatched + 1;
                     setAdsWatched(next);
                     saveProgress(next, selectedReward);
+                    trackFunnel('ad_complete', { rewardType: selectedReward });
                     if (next >= AD_COUNT) {
                         if (selectedReward) {
                             // Reward was chosen on Home: apply it and open matching straight away (exactly once)
@@ -264,6 +266,7 @@ const VenterAddFunds = () => {
         setClaiming(true);
         try {
             await apiInstance.post('ads/claim-reward', { rewardType: type });
+            trackFunnel('matching_start', { rewardType: type });
             await markClaimedToday();
             await saveProgress(AD_COUNT);
             setClaimedToday(true);

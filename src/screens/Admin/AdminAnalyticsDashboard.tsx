@@ -712,6 +712,28 @@ const AdminAnalyticsDashboard = () => {
           </View>
         </View>
 
+        {/* Free-session funnel (checklist): Home views -> reward taps -> ads -> matching -> connected */}
+        <View style={s.section}>
+          <Text style={s.sectionTitle}>🧭 Free Session Funnel · 30 days</Text>
+          <View style={s.cardFull}>
+            <Text style={s.cardSub}>
+              {live?.funnel ? 'People counted once per step. Connected first sessions per 100 free Home viewers shown below.' : 'Waiting for the first free-session events from the new app build.'}
+            </Text>
+          </View>
+          <View style={s.row2}>
+            {renderStatCard('Free Home viewers', nv(live?.funnel?.byEvent?.home_view?.users), 'Saw the free Home', SECTION_COLORS.purple)}
+            {renderStatCard('Reward taps', nv(live?.funnel?.byEvent?.reward_tap?.users), 'Chose a reward card', SECTION_COLORS.mint)}
+          </View>
+          <View style={s.row2}>
+            {renderStatCard('Ads completed', nv(live?.funnel?.byEvent?.ad_complete?.events), `${nv(live?.funnel?.byEvent?.ad_complete?.users)} people`, SECTION_COLORS.orange)}
+            {renderStatCard('Matching started', nv(live?.funnel?.byEvent?.matching_start?.users), 'Finished all 3 ads', SECTION_COLORS.purple)}
+          </View>
+          <View style={s.row2}>
+            {renderStatCard('Connected', nv(live?.funnel?.byEvent?.connected?.users), 'A listener joined', SECTION_COLORS.mint)}
+            {renderStatCard('Connected per 100', live?.funnel?.connectedPer100Home != null ? String(live.funnel.connectedPer100Home) : '—', 'Per 100 free Home viewers', SECTION_COLORS.orange)}
+          </View>
+        </View>
+
         {/* Ad reward revenue */}
         <View style={s.section}>
           <Text style={s.sectionTitle}>📺 Ad Reward Funnel</Text>

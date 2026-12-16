@@ -81,6 +81,24 @@ const ChatScreen = ({ route }: any) => {
     }).catch(() => {});
   }, [isVenter]);
 
+  // ── Remaining outgoing texts (only the venter's own messages count) ──
+  const [textsLeft, setTextsLeft] = useState<number | null>(null);
+  const myMessageCount = messages.filter((m: any) => m?.sender?.isMe).length;
+  useEffect(() => {
+    if (!isVenter) return;
+    const t = setTimeout(() => {
+      getBalance().then((res: any) => {
+        const bal = res?.data?.balance ?? res?.balance ?? {};
+        const memberMins = Number(bal?.member_minutes ?? 0);
+        const mins = Math.max(Number(bal?.minutes ?? 0), Number(res?.availableMinutes ?? res?.data?.availableMinutes ?? 0), memberMins);
+        if (mins > 0) setTextsLeft(memberMins > 0 ? Math.floor(memberMins * 4) : Math.floor(mins / 0.565));
+        else setTextsLeft(0);
+      }).catch(() => {});
+    }, 800);
+    return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isVenter, myMessageCount]);
+
   // ── Check elapsed time vs ad_minutes; warn at ≤ 2 min remaining ──
   useEffect(() => {
     if (!isVenter || adMinutes <= 0 || adWarningShown.current) return;
@@ -509,6 +527,15 @@ const ChatScreen = ({ route }: any) => {
             </View>
           ))}
         </ScrollView>
+
+        {/* Remaining outgoing texts (venter only) */}
+        {isVenter && textsLeft !== null && (
+          <View style={{ alignSelf: 'center', marginBottom: hp(0.8), paddingHorizontal: wp(4), paddingVertical: hp(0.6), borderRadius: hp(2), backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.25)' }}>
+            <Text style={{ color: 'rgba(255,255,255,0.85)', fontFamily: fontFamilies.medium, fontSize: hp(1.5) }}>
+              {textsLeft} outgoing {textsLeft === 1 ? 'text' : 'texts'} left
+            </Text>
+          </View>
+        )}
 
         {/* Ad-minutes warning banner */}
         {showAdWarning && isVenter && adMinutes > 0 && (

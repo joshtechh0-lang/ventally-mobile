@@ -1,3 +1,4 @@
+import { trackFunnel } from '../../utils/funnel';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Platform, Text, TouchableOpacity, View } from 'react-native';
 import { useNavigation, useFocusEffect, CommonActions } from '@react-navigation/native';
@@ -116,6 +117,7 @@ const FindingListenerScreen = ({ route }: any) => {
     socket.on("call:accepted", (data: any) => {
       console.log("Call accepted:", JSON.stringify(data, null, 2));
       if (hasNavigated.current) return;
+      trackFunnel('connected', { mode: paymentMode });
       dispatch(sessionStarted({ sessionId: data.id || data.callId }));
       dispatch(setSessionInfo({
         sessionId: data.id || data.callId || null,
@@ -144,6 +146,7 @@ const FindingListenerScreen = ({ route }: any) => {
     socket.on("chat:accepted", (data: any) => {
       console.log("chat accepted:", JSON.stringify(data, null, 2));
       if (hasNavigated.current) return;
+      trackFunnel('connected', { mode: paymentMode });
       dispatch(chatSessionStarted({ chatData: data, chatStartTime: Date.now() }));
       dispatch(setSessionInfo({
         sessionId: data.conversationId || data.conversation?.id || null,

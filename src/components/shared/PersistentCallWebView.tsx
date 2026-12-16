@@ -11,6 +11,8 @@ import { routes } from '../../navigation/routes';
 import socketService from '../../sockets';
 import { useCalls } from '../../api';
 import { endCallAndNavigate } from '../../utils/endCallFlow';
+import { useWallet } from '../../api/apiHooks/useWallet';
+import { fontFamilies } from '../../utils/fontFamilies';
 
 const WEB_BASE_URL = 'https://ventally-web-ten.vercel.app';
 
@@ -65,6 +67,41 @@ const PersistentCallWebView: React.FC<PersistentCallWebViewProps> = ({ navigatio
       setIsHiding(false);
     }
   }, [sessionId]);
+
+  // ── Remaining free/included time, counted from the moment the call CONNECTS (not from tapping Start) ──
+  const { getBalance } = useWallet();
+  const [remainingSec, setRemainingSec] = useState<number | null>(null);
+  const connectedRef = useRef(false);
+
+  useEffect(() => {
+    if (!sessionId) { connectedRef.current = false; setRemainingSec(null); }
+  }, [sessionId]);
+
+  useEffect(() => {
+    if (!isVenter) return;
+    const onConnected = async () => {
+      if (connectedRef.current) return;
+      connectedRef.current = true;
+      try {
+        const res: any = await getBalance();
+        const bal = res?.data?.balance ?? res?.balance ?? {};
+        const mins = Math.max(Number(bal?.minutes ?? 0), Number(res?.availableMinutes ?? res?.data?.availableMinutes ?? 0));
+        if (mins > 0) setRemainingSec(Math.floor(mins * 60));
+      } catch (_e) { /* no banner if balance unavailable */ }
+    };
+    socketService.on('call:connected', onConnected);
+    socketService.on('call:active', onConnected);
+    return () => {
+      socketService.off('call:connected', onConnected);
+      socketService.off('call:active', onConnected);
+    };
+  }, [isVenter]);
+
+  useEffect(() => {
+    if (remainingSec === null) return;
+    const t = setInterval(() => setRemainingSec(v => (v === null ? v : Math.max(0, v - 1))), 1000);
+    return () => clearInterval(t);
+  }, [remainingSec === null]);
 
   const handleCallEnd = async () => {
     if (hasEndedRef.current) return;
@@ -147,6 +184,13 @@ const PersistentCallWebView: React.FC<PersistentCallWebViewProps> = ({ navigatio
         )}
         startInLoadingState={true}
       />
+      {isVenter && isVisible && remainingSec !== null && (
+        <View pointerEvents="none" style={styles.balancePill}>
+          <Text style={styles.balanceText}>
+            Time left · {Math.floor(remainingSec / 60)}:{String(remainingSec % 60).padStart(2, '0')}
+          </Text>
+        </View>
+      )}
     </View>
   );
 };
@@ -168,6 +212,12 @@ const styles = StyleSheet.create({
     opacity: 0,
   },
   webview: { flex: 1 },
+  balancePill: {
+    position: 'absolute', top: 54, alignSelf: 'center',
+    paddingHorizontal: 16, paddingVertical: 7, borderRadius: 18,
+    backgroundColor: 'rgba(0,0,0,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
+  },
+  balanceText: { color: '#fff', fontSize: 14, fontFamily: fontFamilies.semiBold },
   loading: {
     position: 'absolute',
     top: 0, left: 0, right: 0, bottom: 0,
