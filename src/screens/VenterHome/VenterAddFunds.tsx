@@ -155,6 +155,16 @@ const VenterAddFunds = () => {
         }
     };
 
+    // The old "Start a session" menu (Watch ads / Pay as you go / Monthly membership) is removed.
+    // Opened with no params (Top up, See membership options, low balance...) -> go straight to membership plans.
+    // Ads (openAds) and the add-card modal (payAsYouGo) are unchanged.
+    const isRemovedMenu = !_route?.params?.openAds && !_route?.params?.payAsYouGo;
+    useEffect(() => {
+        if (isRemovedMenu) {
+            (navigation as any).replace(routes.choosePlan);
+        }
+    }, []);
+
     // Opened from the home screen's "Pay as you go" link: show the add-card modal if no card is saved.
     useEffect(() => {
         if (!_route?.params?.payAsYouGo) return;
@@ -621,6 +631,10 @@ const VenterAddFunds = () => {
     // ---------------------------------------------------------------------------
     // Cards view (default)
     // ---------------------------------------------------------------------------
+    if (isRemovedMenu && !url) {
+        return <HomeWrapper><View /></HomeWrapper>;
+    }
+
     return (
         <HomeWrapper>
             <ScreenHeader title="Start a session" onBack={() => (navigation as any).goBack()} />
