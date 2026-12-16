@@ -14,6 +14,7 @@ import { sessionStarted, chatSessionStarted, setAgoraCallData } from '../store/s
 import { setSessionInfo } from '../store/slices/sessionSlice';
 import { callIcon, messagesIcon } from '../assets/icons';
 import { stopForegroundSessionLoop } from '../hooks/UseNotifications';
+import { showRequestOutcome } from '../utils/requestOutcome';
 
 export const IncomingCallOverlay = () => {
   const dispatch = useDispatch();
@@ -36,6 +37,21 @@ export const IncomingCallOverlay = () => {
       Vibration.cancel();
     }
   }, [requests, isVenter]);
+
+  // "Session missed": the request expires without a response (venter search lasts 2 minutes)
+  const currentRequestId = currentRequest?.id;
+  useEffect(() => {
+    if (isVenter || !currentRequestId) return;
+    const t = setTimeout(() => {
+      dismissedRequestIds.add(currentRequestId);
+      dispatch(removeRequest(currentRequestId));
+      setVisible(false);
+      setMinimized(false);
+      Vibration.cancel();
+      showRequestOutcome('missed');
+    }, 120000);
+    return () => clearTimeout(t);
+  }, [currentRequestId, isVenter]);
 
   if (!currentRequest) return null;
 
@@ -116,6 +132,7 @@ export const IncomingCallOverlay = () => {
     setVisible(false);
     setMinimized(false);
     Vibration.cancel();
+    showRequestOutcome('declined');
     try {
       if (currentRequest.type === 'call') {
         await apiInstance.post(`calls/${currentRequest.id}/decline`);

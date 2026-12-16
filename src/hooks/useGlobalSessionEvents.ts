@@ -6,6 +6,7 @@ import { clearRequests, removeRequest } from '../store/slices/listenerSlice';
 import socketService from '../sockets';
 import { navigationRef, dismissedRequestIds } from '../navigation';
 import { routes } from '../navigation/routes';
+import { showRequestOutcome, RequestOutcome } from '../utils/requestOutcome';
 
 /**
  * Attaches a global session:ended socket listener so that crisis navigation
@@ -93,10 +94,15 @@ export function useGlobalSessionEvents() {
       }
     };
 
-    // When the venter cancels a pending request, remove it from the overlay
-    const handleCallCancelled = (data: any) => {
-      const requestId = data?.requestId ?? data?.callId ?? data?.id;
-      console.log('[GlobalSessionEvents] call:cancelled — removing request', requestId);
+    // Removes a closed request from the overlay and tells the listener why (only if they hadn't acted on it)
+    const closeRequest = (data: any, outcome: RequestOutcome) => {
+      const requestId = data?.requestId ?? data?.callId ?? data?.conversationId ?? data?.id;
+      const state = store.getState() as RootState;
+      if (state.user.isVenter) return;
+      const present = requestId
+        ? state.listener.requests.some((r: any) => r.id === requestId)
+        : state.listener.requests.length > 0;
+      console.log('[GlobalSessionEvents] request closed', outcome, requestId, 'present:', present);
       if (requestId) {
         dismissedRequestIds.add(requestId);
         dispatch(removeRequest(requestId));
@@ -104,6 +110,15 @@ export function useGlobalSessionEvents() {
         // No ID — clear all pending requests to be safe
         dispatch(clearRequests());
       }
+      if (present) showRequestOutcome(outcome);
+    };
+
+    // When the venter cancels a pending request, remove it from the overlay
+    const handleCallCancelled = (data: any) => closeRequest(data, 'venter_cancelled');
+    // Another listener accepted first (chat and call)
+    const handleClaimedByOther = (data: any) => {
+      if (data?.reason && data.reason !== 'claimed_by_other_listener') return;
+      closeRequest(data, 'accepted_by_other');
     };
 
     // When listener declines, also ensure it's removed from Redux
@@ -116,11 +131,24 @@ export function useGlobalSessionEvents() {
       }
     };
 
+    // Server tells the listener a request left their list: only 'claimed_by_other_listener' needs a message here
+    const handleRequestsRemoved = (data: any) => {
+      if (data?.reason === 'claimed_by_other_listener') closeRequest(data, 'accepted_by_other');
+    };
+
     socketService.on('call:ended', handleCallEnded);
     socketService.on('session:ended', handleSessionEnded);
     socketService.on('call:cancelled', handleCallCancelled);
     socketService.on('call:declined', handleCallDeclined);
+    socketService.on('chat:cancelled', handleCallCancelled);
+    socketService.on('chat:request:closed', handleClaimedByOther);
+    socketService.on('call:request:closed', handleClaimedByOther);
+    socketService.on('requests:removed', handleRequestsRemoved);
     return () => {
+      socketService.off('chat:cancelled', handleCallCancelled);
+      socketService.off('chat:request:closed', handleClaimedByOther);
+      socketService.off('call:request:closed', handleClaimedByOther);
+      socketService.off('requests:removed', handleRequestsRemoved);
       socketService.off('call:ended', handleCallEnded);
       socketService.off('session:ended', handleSessionEnded);
       socketService.off('call:cancelled', handleCallCancelled);

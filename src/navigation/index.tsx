@@ -1,4 +1,5 @@
 import { IncomingCallOverlay } from '../components/IncomingCallOverlay';
+import { RequestOutcomeModal } from '../components/RequestOutcomeModal';
 
 import React, { useEffect, useRef } from "react";
 import { View, Linking } from "react-native";
@@ -362,6 +363,7 @@ export const MainNavigator = () => {
           <CustomToast />
         </View>
       <IncomingCallOverlay />
+      <RequestOutcomeModal />
     </NavigationContainer>
     </ThemeProvider>
   );
