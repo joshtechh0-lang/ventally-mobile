@@ -72,12 +72,17 @@ const SignUp = ({ route }: any) => {
   });
 
   useEffect(() => {
-    GoogleSignin.configure({
-      webClientId: '881570925381-hd7mu5p1oh85l63u26htofmkiejt4ipa.apps.googleusercontent.com',
-      offlineAccess: true,
-      forceCodeForRefreshToken: true,
-      scopes: ['profile', 'email'],
-    });
+    try {
+      GoogleSignin.configure({
+        webClientId: '881570925381-hd7mu5p1oh85l63u26htofmkiejt4ipa.apps.googleusercontent.com',
+        offlineAccess: true,
+        forceCodeForRefreshToken: true,
+        scopes: ['profile', 'email'],
+      });
+    } catch (e) {
+      // Google sign-in setup must never take the Sign Up screen down
+      console.warn('GoogleSignin.configure failed:', e);
+    }
   }, []);
 
   useEffect(() => {

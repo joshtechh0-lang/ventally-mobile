@@ -43,7 +43,7 @@ const CircularProgress = ({
     const strokeDashoffset = CIRCUMFERENCE * (1 - Math.min(progress, 1));
 
     return (
-        <View key={langKey} style={{ alignItems: 'center', justifyContent: 'center', width: CIRCLE_SIZE, height: CIRCLE_SIZE }}>
+        <View style={{ alignItems: 'center', justifyContent: 'center', width: CIRCLE_SIZE, height: CIRCLE_SIZE }}>
             <Svg width={CIRCLE_SIZE} height={CIRCLE_SIZE} viewBox={`0 0 ${CIRCLE_SIZE} ${CIRCLE_SIZE}`}>
                 {/* Background track */}
                 <Circle

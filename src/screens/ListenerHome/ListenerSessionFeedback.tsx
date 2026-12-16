@@ -8,7 +8,7 @@ import {
     Image,
     TextInput,
 } from 'react-native';
-import { useNavigation , useFocusEffect } from '@react-navigation/native';
+import { useNavigation , useFocusEffect, CommonActions } from '@react-navigation/native';
 import { useTranslationWithUpdate } from '../../hooks/useTranslationWithUpdate';
 import { hp, wp } from '../../utils/size';
 import { fontFamilies } from '../../utils/fontFamilies';
