@@ -564,12 +564,12 @@ const AdminAnalyticsDashboard = () => {
       <View style={s.section}>
         <Text style={s.sectionTitle}>📊 Platform Overview</Text>
         <View style={s.row2}>
-          {renderStatCard('Total Users', fmtNum(data.totalUsers), 'All time', SECTION_COLORS.purple)}
-          {renderStatCard('Active Subs', fmtNum(data.activeSubscriptions), 'Paying users', SECTION_COLORS.mint)}
+          {renderStatCard('Total Users', fmtNum(data.totalUsers), 'All accounts, all time', SECTION_COLORS.purple)}
+          {renderStatCard('Subscription payments', fmtNum(data.activeSubscriptions), 'Completed, all time', SECTION_COLORS.mint)}
         </View>
         <View style={[s.row2, { marginTop: hp(1.2) }]}>
-          {renderStatCard('New Today', fmtNum(data.newSignups24h), '24h signups', SECTION_COLORS.blue)}
-          {renderStatCard('Sessions', fmtNum(data.totalSessions), 'This month', SECTION_COLORS.orange)}
+          {renderStatCard('Signups · 24 hours', fmtNum(data.newSignups24h), 'New accounts', SECTION_COLORS.blue)}
+          {renderStatCard('Listener sessions', fmtNum(data.totalSessions), 'All time', SECTION_COLORS.orange)}
         </View>
       </View>
 
@@ -578,11 +578,11 @@ const AdminAnalyticsDashboard = () => {
         <Text style={s.sectionTitle}>🎧 Listener Availability</Text>
         <Text style={s.sectionSubtitle}>Live — refreshes on pull</Text>
         <View style={s.row2}>
-          {renderStatCard('Online Now', data.listenersOnline, 'Available to match', SECTION_COLORS.mint)}
-          {renderStatCard('In-App', data.listenersInApp, 'Currently active', SECTION_COLORS.teal)}
+          {renderStatCard('Available to match', '—', 'Not tracked yet', SECTION_COLORS.mint)}
+          {renderStatCard('Active in app', '—', 'Not tracked yet', SECTION_COLORS.teal)}
         </View>
         <View style={[s.row2, { marginTop: hp(1.2) }]}>
-          {renderStatCard('Avg Rating', `${data.avgListenerRating}★`, 'All-time listener rating')}
+          {renderStatCard('Average rating', '—', 'Not tracked yet')}
           {renderStatCard('Total Listeners', fmtNum(data.listenersTotal), 'Registered')}
         </View>
       </View>
@@ -593,15 +593,15 @@ const AdminAnalyticsDashboard = () => {
         <View style={s.retentionRow}>
           <View style={s.retentionCard}>
             <Text style={s.retentionDay}>Day 1</Text>
-            <Text style={s.retentionVal}>{fmtPct(data.day1Retention)}</Text>
+            <Text style={s.retentionVal}>{'—'}</Text>
           </View>
           <View style={s.retentionCard}>
             <Text style={s.retentionDay}>Day 7</Text>
-            <Text style={[s.retentionVal, { color: SECTION_COLORS.blue }]}>{fmtPct(data.day7Retention)}</Text>
+            <Text style={[s.retentionVal, { color: SECTION_COLORS.blue }]}>{'—'}</Text>
           </View>
           <View style={s.retentionCard}>
             <Text style={s.retentionDay}>Day 30</Text>
-            <Text style={[s.retentionVal, { color: SECTION_COLORS.orange }]}>{fmtPct(data.day30Retention)}</Text>
+            <Text style={[s.retentionVal, { color: SECTION_COLORS.orange }]}>{'—'}</Text>
           </View>
         </View>
         <View style={s.row2}>
@@ -615,11 +615,11 @@ const AdminAnalyticsDashboard = () => {
         <Text style={s.sectionTitle}>💰 Session Profitability</Text>
         <View style={s.row2}>
           {renderStatCard('Avg Duration', data.avgSessionDuration, 'Per session')}
-          {renderStatCard('Profit Margin', fmtPct(data.profitMarginPct), 'Est. this month', SECTION_COLORS.mint)}
+          {renderStatCard('Profit margin', '—', 'Not tracked yet', SECTION_COLORS.mint)}
         </View>
         <View style={[s.row2, { marginTop: hp(1.2) }]}>
-          {renderStatCard('Cost/Min', `$${data.sessionCostPerMin.toFixed(2)}`, 'AI + infra')}
-          {renderStatCard('ARPU', fmtMoney(data.avgRevenuePerUser), 'Avg revenue per user')}
+          {renderStatCard('Cost per minute', `$${data.sessionCostPerMin.toFixed(2)}`, 'Estimate: AI + infra only')}
+          {renderStatCard('Revenue per user', fmtMoney(data.avgRevenuePerUser), 'Payments ÷ paying users')}
         </View>
       </View>
     </>
@@ -709,16 +709,11 @@ const AdminAnalyticsDashboard = () => {
         <View style={s.section}>
           <Text style={s.sectionTitle}>📺 Ad Reward Funnel</Text>
           <View style={s.cardFull}>
-            {renderFunnelStep([
-              { label: 'Ads Shown', value: data.totalAdsWatched || 100, pct: fmtNum(data.totalAdsWatched || 100) },
-              { label: 'Watched to End', value: Math.round((data.totalAdsWatched || 100) * 0.72), pct: '72%' },
-              { label: 'Reward Triggered', value: data.totalAdRewards || 0, pct: fmtPct(data.adConversionRate) },
-              { label: 'Converted to Paid', value: Math.round((data.totalAdRewards || 0) * 0.18), pct: '18%' },
-            ], SECTION_COLORS.orange)}
+            <Text style={s.cardSub}>Ad views and rewards are not tracked on this dashboard yet.</Text>
           </View>
           <View style={s.row2}>
-            {renderStatCard('Total Rewards', fmtNum(data.totalAdRewards), 'Minutes + messages', SECTION_COLORS.orange)}
-            {renderStatCard('Est. Ad Value', fmtMoney(data.adRevenueEquivalent), 'Ad network revenue')}
+            {renderStatCard('Rewards given', '—', 'Not tracked yet', SECTION_COLORS.orange)}
+            {renderStatCard('Ad revenue', '—', 'See AdMob')}
           </View>
         </View>
       </>
@@ -743,8 +738,8 @@ const AdminAnalyticsDashboard = () => {
             {renderStatCard('New (7d)', fmtNum(data.newSignups7d), 'Past week', SECTION_COLORS.blue)}
           </View>
           <View style={[s.row2, { marginTop: hp(1.2) }]}>
-            {renderStatCard('Onboarded', fmtNum(data.onboardingCompleted), 'Completed setup', SECTION_COLORS.mint)}
-            {renderStatCard('Dropped Off', fmtNum(data.onboardingDropoff), 'During onboarding', SECTION_COLORS.red)}
+            {renderStatCard('Finished setup', '—', 'Not tracked yet', SECTION_COLORS.mint)}
+            {renderStatCard('Dropped off', '—', 'Not tracked yet', SECTION_COLORS.red)}
           </View>
         </View>
 
@@ -787,14 +782,12 @@ const AdminAnalyticsDashboard = () => {
           <View style={s.cardFull}>
             {renderFunnelStep([
               { label: 'Signed up', value: data.totalUsers, pct: '100%' },
-              { label: 'Completed onboarding', value: data.onboardingCompleted, pct: fmtPct((data.onboardingCompleted / Math.max(data.totalUsers, 1)) * 100) },
-              { label: 'Started first session', value: Math.round(data.totalUsers * data.firstSessionRate / 100), pct: fmtPct(data.firstSessionRate) },
-              { label: 'Returned (D7)', value: Math.round(data.totalUsers * data.day7Retention / 100), pct: fmtPct(data.day7Retention) },
             ], SECTION_COLORS.purple)}
+            <Text style={s.cardSub}>Setup, first-session and Day 7 steps are not tracked yet.</Text>
           </View>
           <View style={s.row2}>
-            {renderStatCard('1st Session Rate', fmtPct(data.firstSessionRate), 'Start within 48h', SECTION_COLORS.purple)}
-            {renderStatCard('Time to 1st', data.avgTimeToFirstSession, 'Avg after signup')}
+            {renderStatCard('Started first session', '—', 'Not tracked yet', SECTION_COLORS.purple)}
+            {renderStatCard('Time to first session', '—', 'Not tracked yet')}
           </View>
         </View>
 
@@ -802,12 +795,12 @@ const AdminAnalyticsDashboard = () => {
         <View style={s.section}>
           <Text style={s.sectionTitle}>💼 Wallet & Credits</Text>
           <View style={s.row2}>
-            {renderStatCard('Avg Balance', `${data.avgWalletBalance.toFixed(1)} min`, 'Per user wallet')}
-            {renderStatCard('Txns (7d)', fmtNum(data.walletTransactions7d), 'Wallet activity', SECTION_COLORS.teal)}
+            {renderStatCard('Average balance', '—', 'Not tracked yet')}
+            {renderStatCard('Wallet activity · 7 days', '—', 'Not tracked yet', SECTION_COLORS.teal)}
           </View>
           <View style={[s.row2, { marginTop: hp(1.2) }]}>
-            {renderStatCard('Total Minutes', fmtNum(data.totalWalletMinutes), 'Across all wallets', SECTION_COLORS.blue)}
-            {renderStatCard('Sessions (wk)', fmtNum(data.sessionsThisWeek), 'Past 7 days')}
+            {renderStatCard('Minutes in wallets', '—', 'Not tracked yet', SECTION_COLORS.blue)}
+            {renderStatCard('Sessions · 7 days', '—', 'Not tracked yet')}
           </View>
         </View>
 
