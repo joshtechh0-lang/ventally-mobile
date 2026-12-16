@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Image, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import HomeWrapper from '../../wrapper/HomeWrapper';
 import HomeHeader from '../../components/shared/HomeHeader';
 import GlassWrapper from '../../components/GlassWrapper';
@@ -75,6 +76,10 @@ const VenterPostSession = ({ adClaimedToday, sessionParams }: Props) => {
       <ScrollView style={s.content} contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
         {adClaimedToday && (
           <View style={s.pill}>
+            <Svg width={hp(3)} height={hp(3)} viewBox="0 0 24 24" style={{ marginRight: wp(3) }}>
+              <Circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,0.9)" strokeWidth="1.8" fill="none" />
+              <Path d="M12 7v5l3 2" stroke="rgba(255,255,255,0.9)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            </Svg>
             <Text style={s.pillText}>Next free session in 24 hours</Text>
           </View>
         )}
