@@ -9,6 +9,7 @@ import { useTheme } from '../../theme';
 import { hp, wp } from '../../utils/size';
 import { fontFamilies } from '../../utils/fontFamilies';
 import { routes } from '../../navigation/routes';
+import { usePayAsYouGo } from '../../components/shared/PayAsYouGoSheet';
 import { logoWithText, notification, backIcon, happyIcon, reflections, recoveryIcon } from '../../assets/icons';
 
 type Props = {
@@ -20,6 +21,7 @@ type Props = {
 const VenterPostSession = ({ adClaimedToday, sessionParams }: Props) => {
   const navigation = useNavigation();
   const { theme } = useTheme();
+  const payg = usePayAsYouGo();
   const go = (name: string, params?: any) => (navigation as any).navigate(name, params);
 
   const s = StyleSheet.create({
@@ -67,6 +69,7 @@ const VenterPostSession = ({ adClaimedToday, sessionParams }: Props) => {
 
   return (
     <HomeWrapper>
+      {payg.sheet}
       <HomeHeader
         hideGreetingSubtitle
         leftIcon={logoWithText}
@@ -95,7 +98,7 @@ const VenterPostSession = ({ adClaimedToday, sessionParams }: Props) => {
           </TouchableOpacity>
         </GlassWrapper>
 
-        <TouchableOpacity activeOpacity={0.85} onPress={() => go(routes.venterAddFunds, { payAsYouGo: true })}>
+        <TouchableOpacity activeOpacity={0.85} onPress={payg.open}>
           <GlassWrapper bordered opacity={0.06} radius={hp(2.4)} style={{ marginBottom: hp(1.4) }} glassStyles={s.row}>
             <View>
               <Text style={s.rowTitle}>Pay as you go</Text>

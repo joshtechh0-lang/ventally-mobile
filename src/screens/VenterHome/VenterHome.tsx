@@ -7,6 +7,7 @@ import socketService from '../../sockets';
 import { useTranslationWithUpdate } from '../../hooks/useTranslationWithUpdate';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import VenterPostSession from './VenterPostSession';
+import { usePayAsYouGo } from '../../components/shared/PayAsYouGoSheet';
 import { hp, WINDOW_WIDTH, wp } from '../../utils/size';
 import { fontFamilies } from '../../utils/fontFamilies';
 import { useTheme } from '../../theme';
@@ -85,6 +86,7 @@ const VenterHome = () => {
     return () => i18n.off('languageChanged', handler);
   }, [i18n]);
   const navigation = useNavigation();
+  const payg = usePayAsYouGo();
   const _homeRoute: any = useRoute();
   const postSession = _homeRoute?.params?.postSession ?? null;
   // Show the post-session screen once; clear the flag when leaving so Home looks normal next time.
@@ -614,6 +616,7 @@ const handleChat = async () => {
 
   return (
     <HomeWrapper>
+      {payg.sheet}
       {/* Header */}
       <HomeHeader
         hideGreetingSubtitle
@@ -748,7 +751,7 @@ const handleChat = async () => {
                       </Text>
                     </>
                   )}
-                  <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: hp(2), fontFamily: fontFamilies.medium, marginTop: hp(adClaimedToday ? 0 : 3.2), marginBottom: hp(1.6) }}>{_labelPrefix}<Text onPress={() => (navigation as any).navigate(routes.venterAddFunds, { payAsYouGo: true })} suppressHighlighting style={{ textDecorationLine: 'underline', color: theme.white }}>Pay as you go</Text></Text>
+                  <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: hp(2), fontFamily: fontFamilies.medium, marginTop: hp(adClaimedToday ? 0 : 3.2), marginBottom: hp(1.6) }}>{_labelPrefix}<Text onPress={payg.open} suppressHighlighting style={{ textDecorationLine: 'underline', color: theme.white }}>Pay as you go</Text></Text>
                   <View style={{ flexDirection: 'row', gap: wp(4) }}>
                     <TouchableOpacity onPress={handleCall} disabled={_busy2} activeOpacity={0.85} style={_outBtn}>
                       <Image source={callIcon} style={{ width: hp(3), height: hp(3), tintColor: '#fff', resizeMode: 'contain' }} />

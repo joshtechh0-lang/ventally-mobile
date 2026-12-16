@@ -240,11 +240,11 @@ const VenterAddFunds = () => {
             setClaimedToday(true);
             setRewardClaimed(true);
             setShowRewardChoice(false);
-            toastSuccess(
-                type === 'voice'
+            toastSuccess({
+                text: type === 'voice'
                     ? '5 free voice minutes added to your Wallet!'
                     : '20 free chat messages added to your Wallet!',
-            );
+            });
             // Send the call/chat request straight away with the reward just earned
             setTimeout(async () => {
                 try {
