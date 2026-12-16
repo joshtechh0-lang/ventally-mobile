@@ -9,6 +9,7 @@ import { routes } from '../../../navigation/routes';
 
 import apiInstance from '../../../api/apiInstance';
 import Button from '../../../components/Button';
+import AuthStepsHeader from '../../../components/AuthStepsHeader';
 
 const ListenerPhoneNumber = () => {
   const navigation = useNavigation();
@@ -18,6 +19,10 @@ const ListenerPhoneNumber = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const accountTypeChanging = (route.params as any)?.accountTypeChanging;
+
+  const handleBack = () => {
+    (navigation as any).goBack();
+  };
 
   const handleContinue = async () => {
     if (phone.trim()) {
@@ -70,7 +75,8 @@ const ListenerPhoneNumber = () => {
   return (
     <AuthWrapper>
       <View style={styles.container}>
-        <View style={styles.iconContainer}>
+        <AuthStepsHeader handleBack={handleBack} title="" glassyTitle={false} />
+        <View style={[styles.iconContainer, { marginTop: hp(2) }]}>
           <Text style={{fontSize: hp(3)}}>🔔</Text>
         </View>
         <Text style={styles.title}>Add Your Phone Number</Text>
