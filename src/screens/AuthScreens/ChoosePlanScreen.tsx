@@ -23,6 +23,7 @@ import { useRoles } from '../../api/apiHooks/useRoles';
 import { useStripe } from '@stripe/stripe-react-native';
 import { setUser, setIsVenter } from '../../store/slices/userSlice';
 import { ScreenHeader } from '../../components';
+import iapService, { SUBSCRIPTION_SKUS } from '../../services/iapService';
 import { chevronIcon, starFilled } from '../../assets/icons';
 
 interface PlanOption {
