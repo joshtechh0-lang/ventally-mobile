@@ -37,6 +37,13 @@ const FALLBACK_CARDS = [
   { key: 'listenerOnlineMinutes', value: '--', change: '--', positive: true },
 ];
 
+const CARD_LABELS: Record<string, string> = {
+  activeUsers: 'Total \n Accounts',
+  monthlySessions: 'Sessions \n This Month',
+  newSignups: 'New Signups \n 24 hours',
+  listenerOnlineMinutes: 'Sessions \n 7 Days',
+};
+
 const formatNumber = (n: number) =>
   n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
 
@@ -111,8 +118,16 @@ const AdminHome = () => {
         const usersData = usersRes.status === 'fulfilled' ? (usersRes.value as any)?.data : null;
         const listenersData = listenersRes.status === 'fulfilled' ? (listenersRes.value as any)?.data : null;
 
+        let live: any = null;
+        try {
+          const lr: any = await apiInstance.get('admin/dashboard-stats');
+          live = lr?.data?.data ?? lr?.data ?? null;
+        } catch (e) {
+          console.warn('dashboard-stats error:', e);
+        }
+
         const allUsers: any[] = usersData?.users ?? [];
-        const totalUsers: number = usersData?.pagination?.total ?? allUsers.length;
+        const totalUsers: number = live?.signups?.total ?? usersData?.pagination?.total ?? allUsers.length;
         const listenerUsers: any[] = listenersData?.users ?? [];
 
         const newSignups24h = allUsers.filter(u => new Date(u.createdAt) >= yesterday).length;
@@ -124,34 +139,14 @@ const AdminHome = () => {
           ? ((newSignups24h - prevSignups24h) / prevSignups24h) * 100
           : newSignups24h > 0 ? 100 : 0;
 
-        const totalListenerSessions = listenerUsers.reduce((s: number, u: any) => s + (u.stats?.totalSessions ?? 0), 0);
-        const totalListenerMinutes = listenerUsers.reduce((s: number, u: any) => s + (u.stats?.totalMinutes ?? 0), 0);
+        const nf = (v: any) => (v === null || v === undefined ? '--' : formatNumber(Number(v)));
+        const signups24 = live?.signups?.last24h ?? newSignups24h;
 
         setOverviewCards([
-          {
-            key: 'activeUsers',
-            value: formatNumber(totalUsers),
-            change: '+0.00%',
-            positive: true,
-          },
-          {
-            key: 'monthlySessions',
-            value: formatNumber(totalListenerSessions),
-            change: '+0.00%',
-            positive: true,
-          },
-          {
-            key: 'newSignups',
-            value: formatNumber(newSignups24h),
-            change: formatChange(signupChangePct),
-            positive: signupChangePct >= 0,
-          },
-          {
-            key: 'listenerOnlineMinutes',
-            value: formatNumber(totalListenerMinutes),
-            change: '+0.00%',
-            positive: true,
-          },
+          { key: 'activeUsers', value: nf(totalUsers), change: '', positive: true },
+          { key: 'monthlySessions', value: nf(live?.sessions?.thisMonth), change: '', positive: true },
+          { key: 'newSignups', value: nf(signups24), change: formatChange(signupChangePct), positive: signupChangePct >= 0 },
+          { key: 'listenerOnlineMinutes', value: nf(live?.sessions?.last7d), change: '', positive: true },
         ]);
 
         // Build engagement chart: signups per day for last 7 or 30 days
@@ -195,15 +190,7 @@ const AdminHome = () => {
   const chartData =
     engagementData.length > 0
       ? engagementData
-      : [
-        { value: 0, label: 'Jan' },
-        { value: 0, label: 'Feb' },
-        { value: 2200, label: 'Mar' },
-        { value: 3600, label: 'Apr' },
-        { value: 4500, label: 'May' },
-        { value: 3000, label: 'Jun' },
-        { value: 1700, label: 'Jul' },
-      ];
+      : ['', '', '', '', '', '', ''].map(() => ({ value: 0, label: '' }));
 
   // Session Traffic chart (BarChart) — same live data; fallback to day-of-week static
   const barData =
@@ -217,11 +204,13 @@ const AdminHome = () => {
       }))
       : SESSION_TRAFFIC_DATA.map(d => ({ ...d, frontColor: theme.white }));
 
-  const barMax = Math.max(...barData.map(d => d.value), 1000);
-  const barMaxRounded = Math.ceil(barMax / 1000) * 1000 + 1000;
+  const niceMax = (v: number, sections: number) => Math.max(sections, Math.ceil(v / sections) * sections);
+  const lineMax = niceMax(Math.max(...chartData.map(d => d.value), 0), 4);
+  const lineLabels = Array.from({ length: 5 }, (_, i) => String((lineMax / 4) * i));
+  const barMaxRounded = niceMax(Math.max(...barData.map(d => d.value), 0), 5);
   const barYLabels = Array.from({ length: 6 }, (_, i) => {
     const v = (barMaxRounded / 5) * i;
-    return v >= 1000 ? `${(v / 1000).toFixed(0)}K` : String(Math.round(v));
+    return String(Math.round(v));
   });
 
   const styles = StyleSheet.create({
@@ -363,18 +352,20 @@ const AdminHome = () => {
             {overviewCards.map((card) => (
               <GlassWrapper key={card.key} glassStyles={styles.card}>
                 <Text style={styles.cardLabel}>
-                  {t(`Admin.home.${card.key}`)}
+                  {CARD_LABELS[card.key] ?? t(`Admin.home.${card.key}`)}
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(3) }}>
                   <Text style={styles.cardValue}>{card.value}</Text>
-                  <Text
-                    style={[
-                      styles.cardChange,
-                      { color: card.positive ? theme.success : theme.error },
-                    ]}
-                  >
-                    {card.change}
-                  </Text>
+                  {!!card.change && (
+                    <Text
+                      style={[
+                        styles.cardChange,
+                        { color: card.positive ? theme.success : theme.error },
+                      ]}
+                    >
+                      {card.change}
+                    </Text>
+                  )}
                 </View>
               </GlassWrapper>
             ))}
@@ -410,21 +401,21 @@ const AdminHome = () => {
 
     {/* Live Online Stats */}
     <View style={{ flexDirection: 'row', gap: wp(2), marginBottom: hp(2) }}>
-      <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: hp(2), padding: hp(2), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: hp(2), paddingVertical: hp(1.6), paddingHorizontal: wp(3), flexDirection: 'column', alignItems: 'flex-start', gap: hp(0.6) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(2) }}>
           <View style={{ width: wp(2), height: wp(2), borderRadius: wp(1), backgroundColor: '#4ade80' }} />
           <Text style={{ color: 'rgba(255,255,255,0.9)', fontFamily: fontFamilies.semiBold, fontSize: hp(1.4) }}>Available Listeners</Text>
         </View>
         <Text style={{ color: '#fff', fontFamily: fontFamilies.bold, fontSize: hp(2.5) }}>{onlineListeners !== null ? onlineListeners : '--'}</Text>
       </View>
-      <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: hp(2), padding: hp(2), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: hp(2), paddingVertical: hp(1.6), paddingHorizontal: wp(3), flexDirection: 'column', alignItems: 'flex-start', gap: hp(0.6) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(2) }}>
           <View style={{ width: wp(2), height: wp(2), borderRadius: wp(1), backgroundColor: '#a78bfa' }} />
           <Text style={{ color: 'rgba(255,255,255,0.9)', fontFamily: fontFamilies.semiBold, fontSize: hp(1.4) }}>In-App</Text>
         </View>
         <Text style={{ color: '#fff', fontFamily: fontFamilies.bold, fontSize: hp(2.5) }}>{inAppListeners !== null ? inAppListeners : '--'}</Text>
       </View>
-      <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: hp(2), padding: hp(2), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: hp(2), paddingVertical: hp(1.6), paddingHorizontal: wp(3), flexDirection: 'column', alignItems: 'flex-start', gap: hp(0.6) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(2) }}>
           <View style={{ width: wp(2), height: wp(2), borderRadius: wp(1), backgroundColor: '#60a5fa' }} />
           <Text style={{ color: 'rgba(255,255,255,0.9)', fontFamily: fontFamilies.semiBold, fontSize: hp(1.4) }}>Venters Online</Text>
@@ -436,7 +427,7 @@ const AdminHome = () => {
     {/* User Progress / Engagement Chart */}
         <View style={styles.chartSection}>
           <Text style={styles.chartTitle}>
-            {t('Admin.home.userProgress')}
+            {selectedPeriod === 'week' ? 'Signups per day · last 7 days' : 'Signups per month · last 12 months'}
           </Text>
           <GlassWrapper bordered style={styles.chartWrapper}>
             <View style={styles.chartContainer}>
@@ -473,9 +464,9 @@ const AdminHome = () => {
                 dashGap={5}
                 dashWidth={2}
                 noOfSections={4}
-                maxValue={5000}
+                maxValue={lineMax}
                 backgroundColor="transparent"
-                yAxisLabelTexts={['1K', '2K', '3K', '4K', '5K']}
+                yAxisLabelTexts={lineLabels}
               />
             </View>
           </GlassWrapper>
@@ -486,7 +477,7 @@ const AdminHome = () => {
           <GlassWrapper bordered style={styles.chartWrapper}>
             <View style={styles.headerRow}>
               <Text style={styles.barChartTitle}>
-                {t('Admin.home.sessionTraffic')}
+                {'Signups'}
               </Text>
               <Dropdown
                 options={PERIOD_OPTIONS}
