@@ -26,21 +26,22 @@ const ListenerPhoneNumber = () => {
 
   const handleContinue = async () => {
     if (phone.trim()) {
-      // Validate phone
-      const cleaned = phone.replace(/[\s\-\(\)]/g, '');
-      const phoneRegex = /^\+?\d{10,15}$/;
+      // The server only accepts digits with an optional leading + (no spaces/dashes/brackets)
+      const cleaned = phone.replace(/[\s\-\(\)\.]/g, '');
+      const phoneRegex = /^\+?[1-9]\d{7,14}$/;
       if (!phoneRegex.test(cleaned)) {
-        setError('Please enter a valid phone number');
+        setError('Please enter a valid number with country code, e.g. +1 234 567 8900');
         return;
       }
       try {
         setLoading(true);
-        await apiInstance.put('auth/profile', { phone: phone.trim() });
+        await apiInstance.put('auth/profile', { phone: cleaned });
       } catch (e) {
-        // Continue even if save fails
-      } finally {
+        setError("We couldn't save that number. Please check it and try again, or clear the box to skip.");
         setLoading(false);
+        return;
       }
+      setLoading(false);
     }
     (navigation as any).navigate(routes.listenerVerification, { accountTypeChanging });
   };
