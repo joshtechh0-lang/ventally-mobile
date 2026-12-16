@@ -5,7 +5,8 @@ import { View, Text, StyleSheet, TouchableOpacity, Image, TextInput, ScrollView,
 import { useAvailability } from '../../api/apiHooks/useAvailability';
 import socketService from '../../sockets';
 import { useTranslationWithUpdate } from '../../hooks/useTranslationWithUpdate';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
+import VenterPostSession from './VenterPostSession';
 import { hp, WINDOW_WIDTH, wp } from '../../utils/size';
 import { fontFamilies } from '../../utils/fontFamilies';
 import { useTheme } from '../../theme';
@@ -84,6 +85,16 @@ const VenterHome = () => {
     return () => i18n.off('languageChanged', handler);
   }, [i18n]);
   const navigation = useNavigation();
+  const _homeRoute: any = useRoute();
+  const postSession = _homeRoute?.params?.postSession ?? null;
+  // Show the post-session screen once; clear the flag when leaving so Home looks normal next time.
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        if (postSession) (navigation as any).setParams({ postSession: undefined });
+      };
+    }, [postSession, navigation]),
+  );
   const { user } = useSelector((state: RootState) => state.user)
   const { getTodayMood, getMoodStats } = useMood();
   const { getTodayReflection, getReflectionHistory } = useReflections();
@@ -596,6 +607,10 @@ const handleChat = async () => {
   const _hasPayg = (walletBalance?.currency ?? 0) > 0 || !!walletBalance?.hasPaymentMethod;
   const _mins = Math.floor(Math.max(walletMinutes ?? 0, availableMins));
   const isFreeEmpty = subLoaded && walletBalance !== null && !_isMember && !_hasPayg && _mins <= 0;
+
+  if (postSession) {
+    return <VenterPostSession adClaimedToday={adClaimedToday} sessionParams={postSession} />;
+  }
 
   return (
     <HomeWrapper>

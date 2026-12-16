@@ -39,7 +39,7 @@ const SessionFeedbackScreen = ({ route }: any) => {
   const navigation = useNavigation();
   const { t } = useTranslationWithUpdate();
   const { theme } = useTheme();
-  const { data, type } = route?.params;
+  const { data, type, forceRate } = route?.params;
   const { user } = useSelector((state: any) => state.user);
   const session = useSelector((state: RootState) => state.session);
   console.log('Session details in feedback screen:', session);
@@ -50,6 +50,7 @@ const SessionFeedbackScreen = ({ route }: any) => {
   const [starRating, setStarRating] = useState<number>(4);
   const [showThankYou, setShowThankYou] = useState(false);
   const [isSubscriber, setIsSubscriber] = useState(true);
+  const [decided, setDecided] = useState(false);
   const { getSubscription } = useWallet();
   const homeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -57,8 +58,20 @@ const SessionFeedbackScreen = ({ route }: any) => {
   useEffect(() => {
     getSubscription().then((res: any) => {
       const sub = res?.subscription ?? res?.data?.subscription;
-      setIsSubscriber(sub?.status === 'active');
-    }).catch(() => setIsSubscriber(false));
+      const active = sub?.status === 'active';
+      setIsSubscriber(active);
+      // Non-members see the "Want to keep talking?" screen first (it links back here via "Rate your session")
+      if (!active && !forceRate && user?.userType === 'venter') {
+        (navigation as any).dispatch(
+          CommonActions.reset({
+            index: 0,
+            routes: [{ name: routes.venterHomeTab, params: { screen: routes.venterHome, params: { postSession: { data, type } } } }],
+          }),
+        );
+        return;
+      }
+      setDecided(true);
+    }).catch(() => { setIsSubscriber(false); setDecided(true); });
   }, []);
 
   // Navigate to home 3 seconds after thank you is shown
@@ -248,6 +261,11 @@ const handleThankYouPress = () => {
     }
   };
 
+  // Wait until we know whether to show the post-session offer (avoids a flash of the rating form)
+  if (!decided) {
+    return <HomeWrapper><View style={{ flex: 1 }} /></HomeWrapper>;
+  }
+
   // Thank you view
   if (showThankYou) {
     return (
@@ -263,7 +281,7 @@ const handleThankYouPress = () => {
           </TouchableOpacity>
 
           {/* Membership upgrade offer — non-subscriber venters */}
-          {user?.userType === 'venter' && !isSubscriber && (
+          {user?.userType === 'venter' && !isSubscriber && !forceRate && (
             <GlassWrapper bordered glassStyles={{ backgroundColor: theme.black + '15' }} style={{ width: '100%', padding: hp(2.5), alignItems: 'center' }}>
               <Text style={{ color: 'rgba(170,120,255,0.9)', fontSize: hp(1.3), fontFamily: fontFamilies.semiBold, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: hp(0.5) }}>Member plan</Text>
               <Text style={{ color: theme.white, fontSize: hp(2), fontFamily: fontFamilies.bold, textAlign: 'center', marginBottom: hp(0.5) }}>Unlimited support, every month</Text>
