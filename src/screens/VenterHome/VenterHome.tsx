@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import apiInstance from '../../api/apiInstance';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { View, Text, StyleSheet, TouchableOpacity, Image, TextInput, ScrollView, FlatList, ActivityIndicator, BackHandler , Linking } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image, TextInput, ScrollView, FlatList, ActivityIndicator, BackHandler , Linking, Alert } from 'react-native';
 import { useAvailability } from '../../api/apiHooks/useAvailability';
 import socketService from '../../sockets';
 import { useTranslationWithUpdate } from '../../hooks/useTranslationWithUpdate';
@@ -335,11 +335,21 @@ const handleCall = async () => {
         const availableMinutes = (walletRes as any)?.availableMinutes ?? (walletRes as any)?.data?.availableMinutes ?? 0;
         // Voice: need minutes (wallet or plan). Dollar credit / saved card alone do not qualify.
         if (Math.max(walletMinutes, availableMinutes) > 0) {
-            dispatch(setSessionType('call'));
-            (navigation as any).navigate(routes.chatStack, {
-              screen: routes.findingListener,
-              params: { paymentMode: getPaymentMode(activeSubscription, freshWallet), walletBalance: freshWallet, subscription: activeSubscription },
-            });
+            const mode = getPaymentMode(activeSubscription, freshWallet);
+            const go = () => {
+              dispatch(setSessionType('call'));
+              (navigation as any).navigate(routes.chatStack, {
+                screen: routes.findingListener,
+                params: { paymentMode: mode, walletBalance: freshWallet, subscription: activeSubscription },
+              });
+            };
+            // Paid (pay as you go) sessions: show the rate and ask before charging
+            if (mode === 'payg') {
+              Alert.alert('Confirm paid voice session', 'Voice is $0.69 per minute, charged from your balance as you talk. Continue?', [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Confirm', onPress: go },
+              ]);
+            } else { go(); }
         } else { setShowLowBalanceModal(true); }
     } catch { setShowLowBalanceModal(true); }
 };
@@ -352,11 +362,20 @@ const handleChat = async () => {
         const availableMinutes = (walletRes as any)?.availableMinutes ?? (walletRes as any)?.data?.availableMinutes ?? 0;
         // Chat: need minutes (wallet or plan)
         if (Math.max(walletMinutes, availableMinutes) > 0) {
-            dispatch(setSessionType('chat'));
-            (navigation as any).navigate(routes.chatStack, {
-              screen: routes.findingListener,
-              params: { paymentMode: getPaymentMode(activeSubscription, freshWallet), walletBalance: freshWallet, subscription: activeSubscription },
-            });
+            const mode = getPaymentMode(activeSubscription, freshWallet);
+            const go = () => {
+              dispatch(setSessionType('chat'));
+              (navigation as any).navigate(routes.chatStack, {
+                screen: routes.findingListener,
+                params: { paymentMode: mode, walletBalance: freshWallet, subscription: activeSubscription },
+              });
+            };
+            if (mode === 'payg') {
+              Alert.alert('Confirm paid chat session', 'Chat is $0.39 per outgoing text, charged from your balance. Continue?', [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Confirm', onPress: go },
+              ]);
+            } else { go(); }
         } else { setShowLowBalanceModal(true); }
     } catch { setShowLowBalanceModal(true); }
 };
@@ -662,13 +681,13 @@ const handleChat = async () => {
         {/* Page heading */}
         <View style={{ marginTop: 0, marginBottom: hp(2.5) }}>
           <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(2.8), lineHeight: hp(3.8), color: theme.white, marginBottom: hp(0.5) }}>
-            Start a session
+            {_isMember ? 'Start a session' : adClaimedToday ? 'Start a session' : 'Start a free session'}
           </Text>
-          {!_isMember && <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.9), lineHeight: hp(2.6), color: 'rgba(255,255,255,0.6)' }}>
+          {!_isMember && !adClaimedToday && <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.9), lineHeight: hp(2.6), color: 'rgba(255,255,255,0.6)' }}>
             Connect with a listener by voice or chat.
           </Text>}
         </View>
-        {/* Start a Session — 3 states */}
+        {/* Start a Session — member / free + ad-free */}
         <View style={[styles.ventSection, _isMember && { marginBottom: hp(5.5) }]}>
           {/* SUBSCRIBER state */}
           {activeSubscription?.status === 'active' ? (() => {
@@ -708,71 +727,76 @@ const handleChat = async () => {
                 </View>
               </View>
             );
-          })() : (isFreeEmpty && !adClaimedToday) ? (
-            /* FRESH FREE USER (no minutes, no membership, nothing claimed today) */
-            <View style={{ borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', borderRadius: hp(1.4), paddingHorizontal: wp(3.3), paddingTop: hp(2), paddingBottom: hp(2.4), backgroundColor: 'rgba(255,255,255,0.02)' }}>
-              <TouchableOpacity
-                onPress={() => (navigation as any).navigate(routes.venterAddFunds, { openAds: true })}
-                activeOpacity={0.85}
-                style={{ backgroundColor: '#755DA7', borderRadius: hp(1.4), height: hp(5.5), justifyContent: 'center', alignItems: 'center' }}
-              >
-                <Text style={{ color: theme.white, fontSize: hp(2.2), fontFamily: fontFamilies.medium }}>Get 5 free minutes</Text>
-              </TouchableOpacity>
-              <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: hp(1.9), fontFamily: fontFamilies.normal, textAlign: 'center', marginTop: hp(1.6) }}>
-                Watch 3 ads to unlock 5 minutes.
-              </Text>
-              <TouchableOpacity onPress={() => (navigation as any).navigate(routes.venterAddFunds)} style={{ alignSelf: 'center', marginTop: hp(1) }}>
-                <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: hp(1.9), fontFamily: fontFamilies.normal, textDecorationLine: 'underline' }}>See paid options</Text>
-              </TouchableOpacity>
-            </View>
-          ) : (
-            /* NON-MEMBER state (free / ad minutes / pay as you go) */
+          })() : (
+            /* FREE USER + AD-FREE OPTIONS (checklist Home) */
             (() => {
               const _busy2 = loadingStartCall || loadingStartChat;
               const _have = Math.floor(Math.max(walletMinutes ?? 0, availableMins));
-              const _labelPrefix = adClaimedToday && _have > 0
-                ? `${_have} free minutes available · `
-                : adClaimedToday ? '' : 'Skip the ads · ';
+              const _canStart = _have > 0 || _hasPayg;
               const _outBtn = { flex: 1, height: hp(8), borderRadius: hp(2.2), borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(0,0,0,0.25)', flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: wp(3.5), gap: wp(3), opacity: _busy2 ? 0.6 : 1 };
+              const freeCard = (kind: 'voice' | 'chat', icon: any, title: string) => (
+                <TouchableOpacity
+                  key={kind}
+                  onPress={() => (navigation as any).navigate(routes.venterAddFunds, { openAds: true, rewardType: kind })}
+                  activeOpacity={0.85}
+                  style={{ flex: 1, borderRadius: hp(1.8), borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)', backgroundColor: 'rgba(0,0,0,0.2)', paddingVertical: hp(2), alignItems: 'center' }}
+                >
+                  <Image source={icon} style={{ width: hp(3.4), height: hp(3.4), tintColor: '#fff', resizeMode: 'contain', marginBottom: hp(0.8) }} />
+                  <Text style={{ color: theme.white, fontSize: hp(2), fontFamily: fontFamilies.bold, textAlign: 'center' }}>{title}</Text>
+                  <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: hp(1.6), fontFamily: fontFamilies.normal, marginTop: hp(0.3) }}>Watch 3 ads</Text>
+                </TouchableOpacity>
+              );
               return (
                 <View>
                   {!adClaimedToday && (
-                    <>
-                      <TouchableOpacity
-                        onPress={() => (navigation as any).navigate(routes.venterAddFunds, { openAds: true })}
-                        activeOpacity={0.85}
-                        style={{ height: hp(6.8), borderRadius: hp(1.8), backgroundColor: '#9EF7B4', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: wp(3) }}
-                      >
-                        <Image source={callIcon} style={{ width: hp(3), height: hp(3), tintColor: '#000', resizeMode: 'contain' }} />
-                        <Text style={{ color: '#000', fontSize: hp(2.4), fontFamily: fontFamilies.medium }}>Get a free session</Text>
-                      </TouchableOpacity>
-                      <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: hp(1.7), fontFamily: fontFamilies.normal, textAlign: 'center', marginTop: hp(1) }}>
-                        Watch 3 ads for 5 voice minutes or 20 chat messages.
-                      </Text>
-                    </>
+                    <View style={{ flexDirection: 'row', gap: wp(3.5), marginBottom: hp(3.2) }}>
+                      {freeCard('voice', callIcon, '10-minute call')}
+                      {freeCard('chat', chatMessages, '20 outgoing texts')}
+                    </View>
                   )}
-                  <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: hp(2), fontFamily: fontFamilies.medium, marginTop: hp(adClaimedToday ? 0 : 3.2), marginBottom: hp(1.6) }}>{_labelPrefix}<Text onPress={payg.open} suppressHighlighting style={{ textDecorationLine: 'underline', color: theme.white }}>Pay as you go</Text></Text>
-                  <View style={{ flexDirection: 'row', gap: wp(4) }}>
-                    <TouchableOpacity onPress={handleCall} disabled={_busy2} activeOpacity={0.85} style={_outBtn}>
-                      <Image source={callIcon} style={{ width: hp(3), height: hp(3), tintColor: '#fff', resizeMode: 'contain' }} />
-                      <View style={{ width: 1, height: hp(4.5), backgroundColor: 'rgba(255,255,255,0.35)' }} />
-                      <View style={{ flexShrink: 1 }}>
-                        <Text style={{ color: theme.white, fontSize: hp(2.1), fontFamily: fontFamilies.medium }}>Start voice</Text>
-                        <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: hp(1.7), fontFamily: fontFamilies.normal }}>$0.69/min</Text>
-                      </View>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={handleChat} disabled={_busy2} activeOpacity={0.85} style={_outBtn}>
-                      <Image source={chatMessages} style={{ width: hp(3), height: hp(3), tintColor: '#fff', resizeMode: 'contain' }} />
-                      <View style={{ width: 1, height: hp(4.5), backgroundColor: 'rgba(255,255,255,0.35)' }} />
-                      <View style={{ flexShrink: 1 }}>
-                        <Text style={{ color: theme.white, fontSize: hp(2.1), fontFamily: fontFamilies.medium }}>Start chat</Text>
-                        <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: hp(1.7), fontFamily: fontFamilies.normal }}>$0.39/message</Text>
-                      </View>
+                  <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(2.4), color: theme.white, marginBottom: hp(1.4) }}>Start an ad-free session</Text>
+                  <View style={{ borderRadius: hp(1.8), borderWidth: 1.2, borderColor: '#A6F7CB', backgroundColor: 'rgba(166,247,203,0.06)', padding: wp(4), marginBottom: hp(1.4) }}>
+                    <Text style={{ color: theme.white, fontSize: hp(2.2), fontFamily: fontFamilies.bold }}>Subscribe · $25/month</Text>
+                    <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: hp(1.8), fontFamily: fontFamilies.normal, marginTop: hp(0.4) }}>60 voice minutes or 240 outgoing texts</Text>
+                    <TouchableOpacity
+                      onPress={() => (navigation as any).navigate(routes.choosePlan)}
+                      activeOpacity={0.85}
+                      style={{ marginTop: hp(1.6), height: hp(5.4), borderRadius: hp(1.4), backgroundColor: '#A6F7CB', alignItems: 'center', justifyContent: 'center' }}
+                    >
+                      <Text style={{ color: '#06210F', fontSize: hp(2.1), fontFamily: fontFamilies.bold }}>Subscribe</Text>
                     </TouchableOpacity>
                   </View>
-                  <TouchableOpacity onPress={() => (navigation as any).navigate(routes.venterAddFunds)} style={{ alignSelf: 'flex-start', marginTop: hp(2.2) }}>
-                    <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: hp(2.1), fontFamily: fontFamilies.normal, textDecorationLine: 'underline' }}>See membership options</Text>
+                  <TouchableOpacity
+                    onPress={payg.open}
+                    activeOpacity={0.85}
+                    style={{ borderRadius: hp(1.8), borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', paddingHorizontal: wp(4), paddingVertical: hp(1.6), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+                  >
+                    <View>
+                      <Text style={{ color: theme.white, fontSize: hp(2.1), fontFamily: fontFamilies.bold }}>Pay as you go</Text>
+                      <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: hp(1.7), fontFamily: fontFamilies.normal, marginTop: hp(0.3) }}>$0.69/min voice · $0.39/outgoing text</Text>
+                    </View>
+                    <Text style={{ color: theme.white, fontSize: hp(2.6) }}>›</Text>
                   </TouchableOpacity>
+                  {_canStart && (
+                    <View style={{ flexDirection: 'row', gap: wp(4), marginTop: hp(1.8) }}>
+                      <TouchableOpacity onPress={handleCall} disabled={_busy2} activeOpacity={0.85} style={_outBtn}>
+                        <Image source={callIcon} style={{ width: hp(3), height: hp(3), tintColor: '#fff', resizeMode: 'contain' }} />
+                        <View style={{ width: 1, height: hp(4.5), backgroundColor: 'rgba(255,255,255,0.35)' }} />
+                        <View style={{ flexShrink: 1 }}>
+                          <Text style={{ color: theme.white, fontSize: hp(2.1), fontFamily: fontFamilies.medium }}>Start voice</Text>
+                          <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: hp(1.7), fontFamily: fontFamilies.normal }}>{_have > 0 && adClaimedToday ? `${_have} min free` : '$0.69/min'}</Text>
+                        </View>
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={handleChat} disabled={_busy2} activeOpacity={0.85} style={_outBtn}>
+                        <Image source={chatMessages} style={{ width: hp(3), height: hp(3), tintColor: '#fff', resizeMode: 'contain' }} />
+                        <View style={{ width: 1, height: hp(4.5), backgroundColor: 'rgba(255,255,255,0.35)' }} />
+                        <View style={{ flexShrink: 1 }}>
+                          <Text style={{ color: theme.white, fontSize: hp(2.1), fontFamily: fontFamilies.medium }}>Start chat</Text>
+                          <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: hp(1.7), fontFamily: fontFamilies.normal }}>$0.39/text</Text>
+                        </View>
+                      </TouchableOpacity>
+                    </View>
+                  )}
                 </View>
               );
             })()

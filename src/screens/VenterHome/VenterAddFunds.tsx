@@ -56,20 +56,23 @@ async function markClaimedToday() {
 
 type RewardType = 'voice' | 'chat';
 
-async function getStoredProgress(): Promise<number> {
+async function getStoredProgress(): Promise<{ watched: number; reward: RewardType | null }> {
     try {
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
-        if (!raw) return 0;
+        if (!raw) return { watched: 0, reward: null };
         const parsed = JSON.parse(raw);
-        if (parsed.date !== new Date().toDateString()) return 0;
-        return Math.min(parsed.watched ?? 0, AD_COUNT);
-    } catch { return 0; }
+        if (parsed.date !== new Date().toDateString()) return { watched: 0, reward: null };
+        return {
+            watched: Math.min(parsed.watched ?? 0, AD_COUNT),
+            reward: parsed.reward === 'voice' || parsed.reward === 'chat' ? parsed.reward : null,
+        };
+    } catch { return { watched: 0, reward: null }; }
 }
 
-async function saveProgress(watched: number) {
+async function saveProgress(watched: number, reward?: RewardType | null) {
     try {
         await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({
-            watched, date: new Date().toDateString(),
+            watched, reward: reward ?? null, date: new Date().toDateString(),
         }));
     } catch {}
 }
@@ -125,6 +128,11 @@ const VenterAddFunds = () => {
     const [rewardClaimed, setRewardClaimed] = useState(false);
     const [claiming, setClaiming] = useState(false);
     const [claimedToday, setClaimedToday] = useState(false);
+    // Reward chosen on Home (voice call or outgoing texts); kept with the saved ad progress
+    const [selectedReward, setSelectedReward] = useState<RewardType | null>(
+        _route?.params?.rewardType === 'voice' || _route?.params?.rewardType === 'chat' ? _route.params.rewardType : null,
+    );
+    const autoClaimStarted = React.useRef(false);
 
     const { ad, adLoaded, adError, reload } = useRewardedAd();
     const allDone = adsWatched >= AD_COUNT || claimedToday;
@@ -133,13 +141,26 @@ const VenterAddFunds = () => {
         const serverClaimed = apiInstance.get('ads/status')
             .then((r: any) => !!r?.data?.claimedToday)
             .catch(() => false);
-        Promise.all([getStoredProgress(), isClaimedToday(), serverClaimed]).then(async ([n, localClaimed, srvClaimed]) => {
+        Promise.all([getStoredProgress(), isClaimedToday(), serverClaimed]).then(async ([stored, localClaimed, srvClaimed]) => {
+            const n = stored.watched;
             const claimed = localClaimed || srvClaimed;
             if (srvClaimed && !localClaimed) await markClaimedToday();
+            // Card tapped on Home wins; otherwise keep the reward saved with earlier progress
+            const reward: RewardType | null = (_route?.params?.rewardType === 'voice' || _route?.params?.rewardType === 'chat')
+                ? _route.params.rewardType : stored.reward;
+            if (reward) setSelectedReward(reward);
+            if (!claimed && reward && n < AD_COUNT) saveProgress(n, reward);
             setClaimedToday(claimed);
             setAdsWatched(claimed ? AD_COUNT : n);
             setAdsLoaded(true);
-            if (!claimed && n >= AD_COUNT) setShowRewardChoice(true);
+            if (!claimed && n >= AD_COUNT) {
+                if (reward) {
+                    // All ads already watched earlier: apply the chosen reward and start matching (once)
+                    if (!autoClaimStarted.current) { autoClaimStarted.current = true; setTimeout(() => claimRewardRef.current?.(reward), 300); }
+                } else {
+                    setShowRewardChoice(true);
+                }
+            }
         });
     }, []);
 
@@ -219,8 +240,15 @@ const VenterAddFunds = () => {
                 if (earned) {
                     const next = adsWatched + 1;
                     setAdsWatched(next);
-                    saveProgress(next);
-                    if (next >= AD_COUNT) setShowRewardChoice(true);
+                    saveProgress(next, selectedReward);
+                    if (next >= AD_COUNT) {
+                        if (selectedReward) {
+                            // Reward was chosen on Home: apply it and open matching straight away (exactly once)
+                            if (!autoClaimStarted.current) { autoClaimStarted.current = true; setTimeout(() => claimRewardRef.current?.(selectedReward), 500); }
+                        } else {
+                            setShowRewardChoice(true);
+                        }
+                    }
                 } else {
                     toastError({ text: 'Please watch the full ad to earn credit.' });
                 }
@@ -229,8 +257,9 @@ const VenterAddFunds = () => {
             });
             ad.show();
         });
-    }, [ad, adLoaded, watching, allDone, adsWatched, reload]);
+    }, [ad, adLoaded, watching, allDone, adsWatched, reload, selectedReward]);
 
+    const claimRewardRef = React.useRef<((t: RewardType) => Promise<void>) | null>(null);
     const claimReward = async (type: RewardType) => {
         setClaiming(true);
         try {
@@ -242,8 +271,8 @@ const VenterAddFunds = () => {
             setShowRewardChoice(false);
             toastSuccess({
                 text: type === 'voice'
-                    ? '5 free voice minutes added to your Wallet!'
-                    : '20 free chat messages added to your Wallet!',
+                    ? '10 free voice minutes added to your Wallet!'
+                    : '20 free outgoing texts added to your Wallet!',
             });
             // Send the call/chat request straight away with the reward just earned
             setTimeout(async () => {
@@ -276,12 +305,16 @@ const VenterAddFunds = () => {
                 setShowRewardChoice(false);
                 toastError({ text: 'You have already claimed today\'s reward. Come back tomorrow!' });
             } else {
+                // Keep the saved ad progress and let the user try again (ads are not lost)
+                autoClaimStarted.current = false;
+                setShowRewardChoice(true);
                 toastError({ text: 'Could not add your reward. Please try again.' });
             }
         } finally {
             setClaiming(false);
         }
     };
+    claimRewardRef.current = claimReward;
 
     const s = StyleSheet.create({
         card: {
@@ -499,14 +532,17 @@ const VenterAddFunds = () => {
 
         return (
             <HomeWrapper>
-                <ScreenHeader title="Free session" onBack={() => setShowAdsView(false)} />
+                <ScreenHeader title="Free session" onBack={() => (navigation as any).goBack()} />
                 <ScrollView
                     contentContainerStyle={{ paddingHorizontal: wp(5), paddingBottom: hp(5) }}
                     showsVerticalScrollIndicator={false}
                 >
                     {/* Progress */}
                     <View style={s.adsCard}>
-                        <Text style={[s.adsSectionTitle, { marginBottom: hp(1) }]}>Your progress today</Text>
+                        <Text style={[s.adsSectionTitle, { marginBottom: hp(0.5) }]}>
+                            {selectedReward === 'voice' ? '10-minute call' : selectedReward === 'chat' ? '20 outgoing texts' : 'Your free session'}
+                        </Text>
+                        <Text style={[s.adsLabel, { marginBottom: hp(1) }]}>{adsWatched} of {AD_COUNT} ads complete</Text>
                         <View style={s.progressRow}>
                             {Array.from({ length: AD_COUNT }).map((_, i) => (
                                 <View key={i} style={s.progressBar}>
@@ -516,9 +552,9 @@ const VenterAddFunds = () => {
                         </View>
                         <Text style={s.adsLabel}>
                             {adsWatched === 0 && 'Watch 3 ads to earn your free session reward.'}
-                            {adsWatched === 1 && '1 of 3 done — 2 more to go!'}
-                            {adsWatched === 2 && '2 of 3 done — almost there!'}
-                            {adsWatched >= 3 && !rewardClaimed && !claimedToday && '🎉 All 3 watched — choose your reward below!'}
+                            {adsWatched === 1 && '1 of 3 ads complete. Watch next ad to continue.'}
+                            {adsWatched === 2 && '2 of 3 ads complete. One more to go.'}
+                            {adsWatched >= 3 && !rewardClaimed && !claimedToday && (selectedReward ? '🎉 All 3 watched. Finding you a listener…' : '🎉 All 3 watched — choose your reward below!')}
                             {claimedToday && !rewardClaimed && '✅ Today\'s reward is claimed. New ads unlock tomorrow.'}
                             {rewardClaimed && '✅ Reward added to your Wallet!'}
                         </Text>
@@ -543,7 +579,7 @@ const VenterAddFunds = () => {
                             >
                                 {watching || (!adLoaded && !adError)
                                     ? <ActivityIndicator color={theme.white} />
-                                    : <Text style={s.adsBtnText}>{adError ? 'Retry' : `Watch Ad ${adsWatched + 1}`}</Text>
+                                    : <Text style={s.adsBtnText}>{adError ? 'Retry' : adsWatched === 0 ? 'Watch ad 1' : 'Watch next ad'}</Text>
                                 }
                             </TouchableOpacity>
                         </View>
@@ -565,7 +601,7 @@ const VenterAddFunds = () => {
                                     activeOpacity={0.8}
                                 >
                                     <Text style={s.rewardEmoji}>📞</Text>
-                                    <Text style={s.rewardLabel}>5 voice{'\n'}minutes</Text>
+                                    <Text style={s.rewardLabel}>10-minute{'\n'}call</Text>
                                     <Text style={s.rewardSub}>Talk to a Guide</Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
@@ -575,7 +611,7 @@ const VenterAddFunds = () => {
                                     activeOpacity={0.8}
                                 >
                                     <Text style={s.rewardEmoji}>💬</Text>
-                                    <Text style={s.rewardLabel}>20 chat{'\n'}messages</Text>
+                                    <Text style={s.rewardLabel}>20 outgoing{'\n'}texts</Text>
                                     <Text style={s.rewardSub}>Text at your pace</Text>
                                 </TouchableOpacity>
                             </View>
@@ -597,7 +633,7 @@ const VenterAddFunds = () => {
                         <View style={[s.adsCard, { alignItems: 'center' }]}>
                             <Text style={{ fontSize: hp(3.5), marginBottom: hp(1) }}>✅</Text>
                             <Text style={[s.adsSectionTitle, { textAlign: 'center' }]}>Reward added!</Text>
-                            <Text style={[s.adsLabel, { textAlign: 'center' }]}>Taking you back to your home screen…</Text>
+                            <Text style={[s.adsLabel, { textAlign: 'center' }]}>Finding you a listener…</Text>
                         </View>
                     )}
 
@@ -608,7 +644,7 @@ const VenterAddFunds = () => {
                             {[
                                 'Tap "Watch Ad" — a short Google Ad will play fullscreen',
                                 'Watch to the end to earn credit (skipping means no credit)',
-                                'After 3 ads choose your reward: 5 voice minutes or 20 chat messages',
+                                'After the 3rd ad your reward is applied and we start finding you a listener',
                                 'Come back tomorrow to earn again',
                             ].map((text, i) => (
                                 <View key={i} style={s.howStep}>

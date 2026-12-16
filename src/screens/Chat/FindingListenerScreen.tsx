@@ -308,9 +308,11 @@ const FindingListenerScreen = ({ route }: any) => {
         onClose={handleCancelSearch}
         showIcon={false}
         title={'No listeners available right now'}
-        message={t('FindingListener.noListenersMessage')}
+        message={paymentMode === 'ad'
+          ? 'Your free reward is saved. Nothing was used. Tap Retry to look for a listener again.'
+          : t('FindingListener.noListenersMessage')}
         showButtons={true}
-        primaryButtonText={t('Common.retry', { defaultValue: 'Retry' })}
+        primaryButtonText={paymentMode === 'ad' ? 'Retry with my reward' : t('Common.retry', { defaultValue: 'Retry' })}
         onPrimaryPress={handleRetry}
         secondaryButtonText={t('Common.cancel', { defaultValue: 'Cancel' })}
         onSecondaryPress={handleCancelSearch}
