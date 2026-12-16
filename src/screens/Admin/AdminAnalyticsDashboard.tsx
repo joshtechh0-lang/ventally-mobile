@@ -127,17 +127,10 @@ const EMPTY: AnalyticsState = {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-const fmtMoney = (n: number) => {
-  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `$${(n / 1_000).toFixed(1)}K`;
-  return `$${n.toFixed(2)}`;
-};
+const fmtMoney = (n: number) =>
+  `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-const fmtNum = (n: number) => {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
-  return String(Math.round(n));
-};
+const fmtNum = (n: number) => Math.round(n).toLocaleString('en-US');
 
 const fmtPct = (n: number) => `${n.toFixed(1)}%`;
 
@@ -180,11 +173,19 @@ const AdminAnalyticsDashboard = () => {
   const [data, setData] = useState<AnalyticsState>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [live, setLive] = useState<any>(null);
+  const [presence, setPresence] = useState<any>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'revenue' | 'users' | 'platform'>('overview');
 
   const fetchAll = useCallback(async () => {
     try {
+      // Live presence (same source as matching)
+      try {
+        const pr: any = await apiInstance.get('availability/admin/stats');
+        setPresence(pr?.data ?? null);
+      } catch (e) {
+        console.warn('presence error:', e);
+      }
       // Real figures computed on the server (admin/dashboard-stats)
       try {
         const lr: any = await apiInstance.get('admin/dashboard-stats');
@@ -575,12 +576,16 @@ const AdminAnalyticsDashboard = () => {
       <View style={s.section}>
         <Text style={s.sectionTitle}>📊 Platform Overview</Text>
         <View style={s.row2}>
-          {renderStatCard('Total Users', fmtNum(data.totalUsers), 'All accounts, all time', SECTION_COLORS.purple)}
-          {renderStatCard('Subscription payments', fmtNum(data.activeSubscriptions), 'Completed, all time', SECTION_COLORS.mint)}
+          {renderStatCard('Total accounts', live?.signups ? fmtNum(live.signups.total) : fmtNum(data.totalUsers), 'Venters + listeners', SECTION_COLORS.purple)}
+          {renderStatCard('Active subscriptions', live?.subscriptions ? fmtNum(live.subscriptions.active) : '—', live?.subscriptions ? `${fmtNum(live.subscriptions.active - ((live.subscriptions.byPlan || []).find((p: any) => p.plan === 'Free Trial')?.count || 0))} paid · ${fmtNum((live.subscriptions.byPlan || []).find((p: any) => p.plan === 'Free Trial')?.count || 0)} free trial` : 'Not available', SECTION_COLORS.mint)}
         </View>
         <View style={[s.row2, { marginTop: hp(1.2) }]}>
-          {renderStatCard('Signups · 24 hours', fmtNum(data.newSignups24h), 'New accounts', SECTION_COLORS.blue)}
-          {renderStatCard('Listener sessions', fmtNum(data.totalSessions), 'All time', SECTION_COLORS.orange)}
+          {renderStatCard('Venters', live?.signups ? fmtNum(live.signups.venters) : '—', 'Registered', SECTION_COLORS.blue)}
+          {renderStatCard('Listeners', live?.signups ? fmtNum(live.signups.listeners) : fmtNum(data.listenersTotal), 'Registered', SECTION_COLORS.teal)}
+        </View>
+        <View style={[s.row2, { marginTop: hp(1.2) }]}>
+          {renderStatCard('Signups · 24 hours', live?.signups ? fmtNum(live.signups.last24h) : fmtNum(data.newSignups24h), live?.signups ? `${fmtNum(live.signups.last7d)} in 7 days` : 'New accounts', SECTION_COLORS.blue)}
+          {renderStatCard('Sessions · this month', live?.sessions ? fmtNum(live.sessions.thisMonth) : '—', live?.sessions ? `${fmtNum(live.sessions.total)} all time` : 'Not available', SECTION_COLORS.orange)}
         </View>
       </View>
 
@@ -589,12 +594,12 @@ const AdminAnalyticsDashboard = () => {
         <Text style={s.sectionTitle}>🎧 Listener Availability</Text>
         <Text style={s.sectionSubtitle}>Live — refreshes on pull</Text>
         <View style={s.row2}>
-          {renderStatCard('Available to match', '—', 'Not tracked yet', SECTION_COLORS.mint)}
-          {renderStatCard('Active in app', '—', 'Not tracked yet', SECTION_COLORS.teal)}
+          {renderStatCard('Available to match', nv(presence?.listenersOnline), 'Listeners online and free', SECTION_COLORS.mint)}
+          {renderStatCard('Listeners in app', nv(presence?.listenersInApp), 'Heartbeat in last 90 seconds', SECTION_COLORS.teal)}
         </View>
         <View style={[s.row2, { marginTop: hp(1.2) }]}>
           {renderStatCard('Average rating', nv(live?.listenerRating?.average, ' / 5'), live?.listenerRating ? `${live.listenerRating.count} reviews` : 'Not available')}
-          {renderStatCard('Total Listeners', fmtNum(data.listenersTotal), 'Registered')}
+          {renderStatCard('Venters in session', nv(presence?.ventersOnline), 'In a call or chat now')}
         </View>
       </View>
 
