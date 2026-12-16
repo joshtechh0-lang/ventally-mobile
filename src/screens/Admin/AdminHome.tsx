@@ -20,15 +20,6 @@ const PERIOD_OPTIONS = [
   { label: 'Month', value: 'month' },
 ];
 
-const SESSION_TRAFFIC_DATA = [
-  { value: 3200, label: 'Sun' },
-  { value: 3800, label: 'Mon' },
-  { value: 4600, label: 'Tue', frontColor: '#C4AED0' },
-  { value: 3800, label: 'Wed' },
-  { value: 3200, label: 'Thu' },
-  { value: 4400, label: 'Fri' },
-  { value: 4400, label: 'Sat' },
-];
 
 const FALLBACK_CARDS = [
   { key: 'activeUsers', value: '--', change: '--', positive: true },
@@ -80,6 +71,7 @@ const AdminHome = () => {
   const [inAppListeners, setInAppListeners] = React.useState<number | null>(null);
   const [overviewCards, setOverviewCards] = React.useState(FALLBACK_CARDS);
   const [engagementData, setEngagementData] = React.useState<{ value: number; label: string }[]>([]);
+  const [sessionData, setSessionData] = React.useState<{ value: number; label: string }[]>([]);
 
   // Fetch online listener/venter counts — uses admin-only endpoint
   React.useEffect(() => {
@@ -175,6 +167,24 @@ const AdminHome = () => {
         });
 
         setEngagementData(aggregated);
+
+        // Sessions per day (last 7 days) / per month (last 12 months) from the server
+        const series = live?.sessionSeries;
+        const rows: { key: string; count: number }[] = (selectedPeriod === 'week' ? series?.daily : series?.monthly) ?? [];
+        const byKey: Record<string, number> = {};
+        rows.forEach(r => { byKey[r.key] = Number(r.count) || 0; });
+        const pad = (n: number) => String(n).padStart(2, '0');
+        const sessionBuckets = Array.from({ length: BUCKETS }, (_, bi) => {
+          if (selectedPeriod === 'week') {
+            const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - (6 - bi)));
+            const key = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+            return { value: byKey[key] ?? 0, label: DAYS_LABEL[d.getUTCDay()] };
+          }
+          const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (11 - bi), 1));
+          const key = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
+          return { value: byKey[key] ?? 0, label: MONTHS_LABEL[d.getUTCMonth()] };
+        });
+        setSessionData(sessionBuckets);
       } catch (error) {
         console.error('Failed to load admin stats:', error);
       } finally {
@@ -193,16 +203,14 @@ const AdminHome = () => {
       : ['', '', '', '', '', '', ''].map(() => ({ value: 0, label: '' }));
 
   // Session Traffic chart (BarChart) — same live data; fallback to day-of-week static
-  const barData =
-    engagementData.length > 0
-      ? engagementData.map((d, i) => ({
-        value: d.value,
-        label: d.label,
-        frontColor: i === engagementData.reduce((best, x, j) => x.value > engagementData[best].value ? j : best, 0)
-          ? theme.magenda
-          : theme.white,
-      }))
-      : SESSION_TRAFFIC_DATA.map(d => ({ ...d, frontColor: theme.white }));
+  const barSource = sessionData.length > 0 ? sessionData : engagementData.map(d => ({ value: 0, label: d.label }));
+  const barData = barSource.map((d, i) => ({
+    value: d.value,
+    label: d.label,
+    frontColor: d.value > 0 && i === barSource.reduce((best, x, j) => x.value > barSource[best].value ? j : best, 0)
+      ? theme.magenda
+      : theme.white,
+  }));
 
   const niceMax = (v: number, sections: number) => Math.max(sections, Math.ceil(v / sections) * sections);
   const lineMax = niceMax(Math.max(...chartData.map(d => d.value), 0), 4);
@@ -477,7 +485,7 @@ const AdminHome = () => {
           <GlassWrapper bordered style={styles.chartWrapper}>
             <View style={styles.headerRow}>
               <Text style={styles.barChartTitle}>
-                {'Signups'}
+                {selectedPeriod === 'week' ? 'Session Traffic · last 7 days' : 'Session Traffic · last 12 months'}
               </Text>
               <Dropdown
                 options={PERIOD_OPTIONS}
