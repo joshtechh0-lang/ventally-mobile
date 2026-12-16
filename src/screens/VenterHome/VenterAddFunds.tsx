@@ -24,6 +24,9 @@ import { useTheme } from '../../theme';
 import HomeWrapper from '../../wrapper/HomeWrapper';
 import { routes } from '../../navigation/routes';
 import apiInstance from '../../api/apiInstance';
+import { useDispatch } from 'react-redux';
+import { setSessionType } from '../../store/slices/callSlice';
+import { useWallet } from '../../api/apiHooks/useWallet';
 import { ScreenHeader } from '../../components';
 import { WebView } from 'react-native-webview';
 import { toastSuccess, toastError } from '../../utils/toast';
@@ -116,6 +119,8 @@ const VenterAddFunds = () => {
     const [adsLoaded, setAdsLoaded] = useState(false);
     const [adsWatched, setAdsWatched] = useState(0);
     const [watching, setWatching] = useState(false);
+    const dispatch = useDispatch();
+    const { getBalance } = useWallet();
     const [showRewardChoice, setShowRewardChoice] = useState(false);
     const [rewardClaimed, setRewardClaimed] = useState(false);
     const [claiming, setClaiming] = useState(false);
@@ -240,13 +245,28 @@ const VenterAddFunds = () => {
                     ? '5 free voice minutes added to your Wallet!'
                     : '20 free chat messages added to your Wallet!',
             );
-            setTimeout(() => {
+            // Send the call/chat request straight away with the reward just earned
+            setTimeout(async () => {
                 try {
-                    (navigation as any).navigate(routes.venterHomeTab, { screen: routes.venterHome });
+                    const walletRes: any = await getBalance();
+                    const fresh = walletRes?.data?.balance ?? walletRes?.balance ?? {};
+                    dispatch(setSessionType(type === 'voice' ? 'call' : 'chat'));
+                    (navigation as any).replace(routes.chatStack, {
+                        screen: routes.findingListener,
+                        params: {
+                            paymentMode: (fresh?.ad_minutes ?? 0) > 0 ? 'ad' : 'payg',
+                            walletBalance: fresh,
+                            subscription: null,
+                        },
+                    });
                 } catch (_e) {
-                    (navigation as any).goBack();
+                    try {
+                        (navigation as any).navigate(routes.venterHomeTab, { screen: routes.venterHome });
+                    } catch (_e2) {
+                        (navigation as any).goBack();
+                    }
                 }
-            }, 1500);
+            }, 1000);
         } catch (e: any) {
             const msg = String(e?.response?.data?.message || e?.response?.data?.error || e?.message || '');
             if (e?.response?.status === 409 || /already|once|daily|limit|tomorrow/i.test(msg)) {
