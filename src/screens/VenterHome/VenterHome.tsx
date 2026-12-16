@@ -344,7 +344,9 @@ const handleCall = async () => {
               });
             };
             // Paid (pay as you go) sessions: show the rate and ask before charging
-            if (mode === 'payg') {
+            // Free ad-reward minutes sitting in the wallet are not a charge, so no confirmation then
+            const usingFreeReward = adClaimedToday && Math.max(walletMinutes, availableMinutes) > 0;
+            if (mode === 'payg' && !usingFreeReward) {
               Alert.alert('Confirm paid voice session', 'Voice is $0.69 per minute, charged from your balance as you talk. Continue?', [
                 { text: 'Cancel', style: 'cancel' },
                 { text: 'Confirm', onPress: go },
@@ -370,7 +372,8 @@ const handleChat = async () => {
                 params: { paymentMode: mode, walletBalance: freshWallet, subscription: activeSubscription },
               });
             };
-            if (mode === 'payg') {
+            const usingFreeReward = adClaimedToday && Math.max(walletMinutes, availableMinutes) > 0;
+            if (mode === 'payg' && !usingFreeReward) {
               Alert.alert('Confirm paid chat session', 'Chat is $0.39 per outgoing text, charged from your balance. Continue?', [
                 { text: 'Cancel', style: 'cancel' },
                 { text: 'Confirm', onPress: go },
