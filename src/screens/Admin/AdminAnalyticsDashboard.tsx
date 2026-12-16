@@ -179,11 +179,19 @@ const AdminAnalyticsDashboard = () => {
   const { theme } = useTheme();
   const [data, setData] = useState<AnalyticsState>(EMPTY);
   const [loading, setLoading] = useState(true);
+  const [live, setLive] = useState<any>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'revenue' | 'users' | 'platform'>('overview');
 
   const fetchAll = useCallback(async () => {
     try {
+      // Real figures computed on the server (admin/dashboard-stats)
+      try {
+        const lr: any = await apiInstance.get('admin/dashboard-stats');
+        setLive(lr?.data?.data ?? lr?.data ?? null);
+      } catch (e) {
+        console.warn('dashboard-stats error:', e);
+      }
       // Fetch all users (paginated — get up to 1000 to derive counts)
       // admin/users returns { users: [...], pagination: { total, limit, offset } }
       // admin/payments/stats returns { weeklyRevenueIncrease, weeklySalesData, ... }
@@ -354,6 +362,9 @@ const AdminAnalyticsDashboard = () => {
   }, []);
 
   useEffect(() => { fetchAll(); }, []);
+
+  const nv = (v: any, suffix = '') => (v === null || v === undefined ? '—' : `${v}${suffix}`);
+  const pctOf = (a: any, b: any) => (b ? `${Math.round((Number(a) / Number(b)) * 100)}%` : '—');
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -582,7 +593,7 @@ const AdminAnalyticsDashboard = () => {
           {renderStatCard('Active in app', '—', 'Not tracked yet', SECTION_COLORS.teal)}
         </View>
         <View style={[s.row2, { marginTop: hp(1.2) }]}>
-          {renderStatCard('Average rating', '—', 'Not tracked yet')}
+          {renderStatCard('Average rating', nv(live?.listenerRating?.average, ' / 5'), live?.listenerRating ? `${live.listenerRating.count} reviews` : 'Not available')}
           {renderStatCard('Total Listeners', fmtNum(data.listenersTotal), 'Registered')}
         </View>
       </View>
@@ -590,20 +601,11 @@ const AdminAnalyticsDashboard = () => {
       {/* Retention */}
       <View style={s.section}>
         <Text style={s.sectionTitle}>🔁 User Retention</Text>
-        <View style={s.retentionRow}>
-          <View style={s.retentionCard}>
-            <Text style={s.retentionDay}>Day 1</Text>
-            <Text style={s.retentionVal}>{'—'}</Text>
-          </View>
-          <View style={s.retentionCard}>
-            <Text style={s.retentionDay}>Day 7</Text>
-            <Text style={[s.retentionVal, { color: SECTION_COLORS.blue }]}>{'—'}</Text>
-          </View>
-          <View style={s.retentionCard}>
-            <Text style={s.retentionDay}>Day 30</Text>
-            <Text style={[s.retentionVal, { color: SECTION_COLORS.orange }]}>{'—'}</Text>
-          </View>
+        <View style={s.row2}>
+          {renderStatCard('Came back after day 1', pctOf(live?.retention?.returnedAfterDay1, live?.retention?.cohortVenters), live?.retention ? `${live.retention.returnedAfterDay1} of ${live.retention.cohortVenters} venters` : 'Not available', SECTION_COLORS.blue)}
+          {renderStatCard('Ever had a session', pctOf(live?.retention?.hadSession, live?.retention?.cohortVenters), live?.retention ? `${live.retention.hadSession} of ${live.retention.cohortVenters} venters` : 'Not available', SECTION_COLORS.orange)}
         </View>
+        <Text style={s.sectionSubtitle}>Venters who signed up 14–90 days ago</Text>
         <View style={s.row2}>
           {renderStatCard('Churn Rate', fmtPct(data.churnRate), 'Monthly', SECTION_COLORS.red)}
           {renderStatCard('Paid Conv.', fmtPct(data.paidConversionRate), 'Free to Paid')}
@@ -614,7 +616,7 @@ const AdminAnalyticsDashboard = () => {
       <View style={s.section}>
         <Text style={s.sectionTitle}>💰 Session Profitability</Text>
         <View style={s.row2}>
-          {renderStatCard('Avg Duration', data.avgSessionDuration, 'Per session')}
+          {renderStatCard('Median session', nv(live?.sessions?.medianMinutes30d, ' min'), 'Last 30 days · under 60 min')}
           {renderStatCard('Profit margin', '—', 'Not tracked yet', SECTION_COLORS.mint)}
         </View>
         <View style={[s.row2, { marginTop: hp(1.2) }]}>
@@ -712,7 +714,7 @@ const AdminAnalyticsDashboard = () => {
             <Text style={s.cardSub}>Ad views and rewards are not tracked on this dashboard yet.</Text>
           </View>
           <View style={s.row2}>
-            {renderStatCard('Rewards given', '—', 'Not tracked yet', SECTION_COLORS.orange)}
+            {renderStatCard('Rewards given', nv(live?.ads?.rewardsAllTime), live?.ads ? `${live.ads.rewards30d} in 30 days · ${live.ads.minutesAwarded} min` : 'Not available', SECTION_COLORS.orange)}
             {renderStatCard('Ad revenue', '—', 'See AdMob')}
           </View>
         </View>
@@ -786,8 +788,8 @@ const AdminAnalyticsDashboard = () => {
             <Text style={s.cardSub}>Setup, first-session and Day 7 steps are not tracked yet.</Text>
           </View>
           <View style={s.row2}>
-            {renderStatCard('Started first session', '—', 'Not tracked yet', SECTION_COLORS.purple)}
-            {renderStatCard('Time to first session', '—', 'Not tracked yet')}
+            {renderStatCard('Started first session', live?.firstSession ? `${live.firstSession.started} of ${live.firstSession.cohortVenters30d}` : '—', 'Signed up in last 30 days', SECTION_COLORS.purple)}
+            {renderStatCard('Started within 48h', nv(live?.firstSession?.startedWithin48h), 'Of those who started')}
           </View>
         </View>
 
@@ -795,12 +797,12 @@ const AdminAnalyticsDashboard = () => {
         <View style={s.section}>
           <Text style={s.sectionTitle}>💼 Wallet & Credits</Text>
           <View style={s.row2}>
-            {renderStatCard('Average balance', '—', 'Not tracked yet')}
-            {renderStatCard('Wallet activity · 7 days', '—', 'Not tracked yet', SECTION_COLORS.teal)}
+            {renderStatCard('Average balance', nv(live?.wallets?.avgMinutes, ' min'), 'Per venter')}
+            {renderStatCard('Wallet activity · 7 days', nv(live?.wallets?.transactions7d), 'Transactions', SECTION_COLORS.teal)}
           </View>
           <View style={[s.row2, { marginTop: hp(1.2) }]}>
-            {renderStatCard('Minutes in wallets', '—', 'Not tracked yet', SECTION_COLORS.blue)}
-            {renderStatCard('Sessions · 7 days', '—', 'Not tracked yet')}
+            {renderStatCard('Minutes in wallets', nv(live?.wallets?.totalMinutes), 'All venters', SECTION_COLORS.blue)}
+            {renderStatCard('Sessions · 7 days', nv(live?.sessions?.last7d), `${nv(live?.sessions?.thisMonth)} this month`)}
           </View>
         </View>
 
