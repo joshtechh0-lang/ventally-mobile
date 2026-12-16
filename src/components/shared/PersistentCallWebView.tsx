@@ -77,24 +77,33 @@ const PersistentCallWebView: React.FC<PersistentCallWebViewProps> = ({ navigatio
     if (!sessionId) { connectedRef.current = false; setRemainingSec(null); }
   }, [sessionId]);
 
+  // Start the "Time left" countdown. The server's connected notification (Agora webhook) does not reach this app,
+  // so the timer starts when the call becomes active here, which is the same moment the server starts billing.
+  const startTimeLeft = async () => {
+    if (connectedRef.current) return;
+    connectedRef.current = true;
+    try {
+      const res: any = await getBalance();
+      const bal = res?.data?.balance ?? res?.balance ?? {};
+      const mins = Math.max(Number(bal?.minutes ?? 0), Number(res?.availableMinutes ?? res?.data?.availableMinutes ?? 0));
+      if (mins > 0) setRemainingSec(Math.floor(mins * 60));
+    } catch (_e) { /* no banner if balance unavailable */ }
+  };
+
+  useEffect(() => {
+    if (isVenter && isActive && sessionId) startTimeLeft();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isVenter, isActive, sessionId]);
+
   useEffect(() => {
     if (!isVenter) return;
-    const onConnected = async () => {
-      if (connectedRef.current) return;
-      connectedRef.current = true;
-      try {
-        const res: any = await getBalance();
-        const bal = res?.data?.balance ?? res?.balance ?? {};
-        const mins = Math.max(Number(bal?.minutes ?? 0), Number(res?.availableMinutes ?? res?.data?.availableMinutes ?? 0));
-        if (mins > 0) setRemainingSec(Math.floor(mins * 60));
-      } catch (_e) { /* no banner if balance unavailable */ }
-    };
-    socketService.on('call:connected', onConnected);
-    socketService.on('call:active', onConnected);
+    socketService.on('call:connected', startTimeLeft);
+    socketService.on('call:active', startTimeLeft);
     return () => {
-      socketService.off('call:connected', onConnected);
-      socketService.off('call:active', onConnected);
+      socketService.off('call:connected', startTimeLeft);
+      socketService.off('call:active', startTimeLeft);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isVenter]);
 
   useEffect(() => {
