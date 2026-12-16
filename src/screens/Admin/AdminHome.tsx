@@ -418,7 +418,7 @@ const AdminHome = () => {
       <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: hp(2), paddingVertical: hp(1.6), paddingHorizontal: wp(3), flexDirection: 'column', alignItems: 'flex-start', gap: hp(0.6) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(2) }}>
           <View style={{ width: wp(2), height: wp(2), borderRadius: wp(1), backgroundColor: '#60a5fa' }} />
-          <Text style={{ color: 'rgba(255,255,255,0.9)', fontFamily: fontFamilies.semiBold, fontSize: hp(1.4) }}>Venters Online</Text>
+          <Text style={{ color: 'rgba(255,255,255,0.9)', fontFamily: fontFamilies.semiBold, fontSize: hp(1.4) }}>Venters in session</Text>
         </View>
         <Text style={{ color: '#fff', fontFamily: fontFamilies.bold, fontSize: hp(2.5) }}>{onlineVenters !== null ? onlineVenters : '--'}</Text>
       </View>
