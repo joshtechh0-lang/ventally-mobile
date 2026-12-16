@@ -12,7 +12,7 @@ import { fontFamilies } from '../../utils/fontFamilies';
 import { useTheme } from '../../theme';
 import GlassWrapper from '../../components/GlassWrapper';
 import Button from '../../components/Button';
-import { chatIcon, microphoneIcon, happyIcon, neutralIcon, sadIcon, axiousIcon, logoWithText, settingIcon, notification, backIcon, callIcon, chatMessages, chevronIcon, madIcon, timeIcon } from '../../assets/icons';
+import { reflections as reflectionsIcon, recoveryIcon, chatIcon, microphoneIcon, happyIcon, neutralIcon, sadIcon, axiousIcon, logoWithText, settingIcon, notification, backIcon, callIcon, chatMessages, chevronIcon, madIcon, timeIcon } from '../../assets/icons';
 import Svg, { Path } from 'react-native-svg';
 import HomeWrapper from '../../wrapper/HomeWrapper';
 import GlassView from '../../components/GlassWrapper';
@@ -693,12 +693,14 @@ const handleChat = async () => {
                     </View>
                   </View>
                 </GlassWrapper>
-                <View style={{ flexDirection: 'row', gap: wp(5) }}>
-                  <TouchableOpacity onPress={handleCall} disabled={_busy} activeOpacity={0.85} style={{ flex: 1, height: hp(5.1), borderRadius: hp(1.4), backgroundColor: '#9EF7B4', alignItems: 'center', justifyContent: 'center', opacity: _busy ? 0.6 : 1 }}>
-                    <Text style={{ color: '#000', fontSize: hp(2.2), fontFamily: fontFamilies.medium }}>Start voice</Text>
+                <View style={{ flexDirection: 'row', gap: wp(4) }}>
+                  <TouchableOpacity onPress={handleCall} disabled={_busy} activeOpacity={0.85} style={{ flex: 1, height: hp(6), borderRadius: hp(1.6), backgroundColor: '#F4B8E4', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: wp(2.5), opacity: _busy ? 0.6 : 1 }}>
+                    <Image source={callIcon} style={{ width: hp(3), height: hp(3), tintColor: '#1E1B6E', resizeMode: 'contain' }} />
+                    <Text style={{ color: '#1E1B6E', fontSize: hp(2.3), fontFamily: fontFamilies.bold }}>Start voice</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={handleChat} disabled={_busy} activeOpacity={0.85} style={{ flex: 1, height: hp(5.1), borderRadius: hp(1.4), borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(0,0,0,0.25)', alignItems: 'center', justifyContent: 'center', opacity: _busy ? 0.6 : 1 }}>
-                    <Text style={{ color: theme.white, fontSize: hp(2.2), fontFamily: fontFamilies.medium }}>Start chat</Text>
+                  <TouchableOpacity onPress={handleChat} disabled={_busy} activeOpacity={0.85} style={{ flex: 1, height: hp(6), borderRadius: hp(1.6), borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(0,0,0,0.25)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: wp(2.5), opacity: _busy ? 0.6 : 1 }}>
+                    <Image source={chatMessages} style={{ width: hp(3), height: hp(3), tintColor: '#fff', resizeMode: 'contain' }} />
+                    <Text style={{ color: theme.white, fontSize: hp(2.3), fontFamily: fontFamilies.bold }}>Start chat</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -843,6 +845,48 @@ const handleChat = async () => {
             })}
           </View>
         </View>
+
+        {/* Member shortcuts: Mood Log, Reflection Journal, Recovery Tracker, Refer a friend */}
+        {_isMember && (
+          <View style={{ marginTop: hp(1.5), marginBottom: hp(2) }}>
+            {[
+              [
+                { key: 'mood', label: 'Mood Log', icon: happyIcon, onPress: () => (navigation as any).navigate(routes.venterInternal, { screen: routes.venterMoodLog }) },
+                { key: 'refl', label: 'Reflection Journal', icon: reflectionsIcon, onPress: () => (navigation as any).navigate(routes.venterInternal, { screen: routes.venterReflections }) },
+              ],
+              [
+                { key: 'rec', label: 'Recovery Tracker', icon: recoveryIcon, onPress: () => (navigation as any).navigate(routes.venterInternal, { screen: routes.venterRecoveryDashboard }) },
+                { key: 'ref', label: 'Refer a friend', sub: 'Earn 5 free minutes', icon: null, onPress: () => (navigation as any).navigate(routes.referral) },
+              ],
+            ].map((row, ri) => (
+              <View key={ri} style={{ flexDirection: 'row', gap: wp(3), marginBottom: hp(1.4) }}>
+                {row.map((tile: any) => (
+                  <TouchableOpacity
+                    key={tile.key}
+                    onPress={tile.onPress}
+                    activeOpacity={0.85}
+                    style={{
+                      flex: 1, minHeight: hp(9.5), borderRadius: hp(2), borderWidth: 1,
+                      borderColor: tile.key === 'ref' ? 'rgba(190,170,255,0.6)' : 'rgba(255,255,255,0.3)',
+                      backgroundColor: tile.key === 'ref' ? 'rgba(120,90,200,0.18)' : 'rgba(0,0,0,0.25)',
+                      flexDirection: 'row', alignItems: 'center', paddingHorizontal: wp(3.5), gap: wp(3),
+                    }}
+                  >
+                    {tile.icon ? (
+                      <Image source={tile.icon} style={{ width: hp(3.4), height: hp(3.4), tintColor: theme.white, resizeMode: 'contain' }} />
+                    ) : (
+                      <Text style={{ fontSize: hp(3.2) }}>🎁</Text>
+                    )}
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: theme.white, fontSize: hp(2.2), lineHeight: hp(2.8), fontFamily: fontFamilies.bold }}>{tile.label}</Text>
+                      {tile.sub ? <Text style={{ color: 'rgba(190,170,255,0.95)', fontSize: hp(1.7), fontFamily: fontFamilies.normal }}>{tile.sub}</Text> : null}
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ))}
+          </View>
+        )}
 
         {/* Reflections Section */}
         {SHOW_HOME_EXTRAS && (
