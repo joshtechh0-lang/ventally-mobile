@@ -188,7 +188,8 @@ const ListenerChangeAccountType = () => {
                                 } else {
                                     if (selectedRole.toLowerCase() === 'listener') {
                                         (navigation as any).navigate(routes.auth, {
-                                            screen: routes.listenerTraining,
+                                            // Training now happens AFTER verification approval; start at phone -> verification
+                                            screen: routes.listenerPhoneNumber,
                                             params: { accountTypeChanging: true }
                                         });
                                     } else {
