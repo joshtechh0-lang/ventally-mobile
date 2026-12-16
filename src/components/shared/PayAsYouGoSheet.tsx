@@ -21,7 +21,7 @@ export const usePayAsYouGo = () => {
       const res: any = await apiInstance.get('payments/saved-methods');
       const hasSavedCard = res?.methods?.length > 0 || res?.hasCard === true;
       if (hasSavedCard) {
-        toastSuccess({ text: 'Pay as you go is ready. Tap Start voice or Start chat.' });
+        toastSuccess({ text: 'Pay as you go is ready. Go to Home and tap Pay as you go to start a voice or chat session.' });
       } else {
         setVisible(true);
       }

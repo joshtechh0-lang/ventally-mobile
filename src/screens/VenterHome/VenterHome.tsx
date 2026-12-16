@@ -743,10 +743,8 @@ const handleChat = async () => {
           })() : (
             /* FREE USER + AD-FREE OPTIONS (checklist Home) */
             (() => {
-              const _busy2 = loadingStartCall || loadingStartChat;
               const _have = Math.floor(Math.max(walletMinutes ?? 0, availableMins));
               const _canStart = _have > 0 || _hasPayg;
-              const _outBtn = { flex: 1, height: hp(8), borderRadius: hp(2.2), borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(0,0,0,0.25)', flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: wp(3.5), gap: wp(3), opacity: _busy2 ? 0.6 : 1 };
               const freeCard = (kind: 'voice' | 'chat', icon: any, title: string) => (
                 <TouchableOpacity
                   key={kind}
@@ -780,7 +778,21 @@ const handleChat = async () => {
                     </TouchableOpacity>
                   </View>
                   <TouchableOpacity
-                    onPress={payg.open}
+                    onPress={() => {
+                      if (_canStart) {
+                        Alert.alert(
+                          _have > 0 ? `You have ${_have} minutes` : 'Pay as you go',
+                          'Choose a session type.',
+                          [
+                            { text: 'Start voice', onPress: handleCall },
+                            { text: 'Start chat', onPress: handleChat },
+                            { text: 'Cancel', style: 'cancel' },
+                          ],
+                        );
+                      } else {
+                        payg.open();
+                      }
+                    }}
                     activeOpacity={0.85}
                     style={{ borderRadius: hp(1.8), borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', paddingHorizontal: wp(4), paddingVertical: hp(1.6), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
                   >
@@ -790,26 +802,6 @@ const handleChat = async () => {
                     </View>
                     <Text style={{ color: theme.white, fontSize: hp(2.6) }}>›</Text>
                   </TouchableOpacity>
-                  {_canStart && (
-                    <View style={{ flexDirection: 'row', gap: wp(4), marginTop: hp(1.8) }}>
-                      <TouchableOpacity onPress={handleCall} disabled={_busy2} activeOpacity={0.85} style={_outBtn}>
-                        <Image source={callIcon} style={{ width: hp(3), height: hp(3), tintColor: '#fff', resizeMode: 'contain' }} />
-                        <View style={{ width: 1, height: hp(4.5), backgroundColor: 'rgba(255,255,255,0.35)' }} />
-                        <View style={{ flexShrink: 1 }}>
-                          <Text style={{ color: theme.white, fontSize: hp(2.1), fontFamily: fontFamilies.medium }}>Start voice</Text>
-                          <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: hp(1.7), fontFamily: fontFamilies.normal }}>{_have > 0 && adClaimedToday ? `${_have} min free` : '$0.69/min'}</Text>
-                        </View>
-                      </TouchableOpacity>
-                      <TouchableOpacity onPress={handleChat} disabled={_busy2} activeOpacity={0.85} style={_outBtn}>
-                        <Image source={chatMessages} style={{ width: hp(3), height: hp(3), tintColor: '#fff', resizeMode: 'contain' }} />
-                        <View style={{ width: 1, height: hp(4.5), backgroundColor: 'rgba(255,255,255,0.35)' }} />
-                        <View style={{ flexShrink: 1 }}>
-                          <Text style={{ color: theme.white, fontSize: hp(2.1), fontFamily: fontFamilies.medium }}>Start chat</Text>
-                          <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: hp(1.7), fontFamily: fontFamilies.normal }}>$0.39/text</Text>
-                        </View>
-                      </TouchableOpacity>
-                    </View>
-                  )}
                 </View>
               );
             })()
