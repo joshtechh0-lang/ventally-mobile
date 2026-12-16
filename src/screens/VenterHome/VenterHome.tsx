@@ -768,15 +768,15 @@ const handleChat = async () => {
                     </View>
                   )}
                   <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(2.4), color: theme.white, marginBottom: hp(1.4) }}>Start an ad-free session</Text>
-                  <View style={{ borderRadius: hp(1.8), borderWidth: 1.2, borderColor: '#A6F7CB', backgroundColor: 'rgba(166,247,203,0.06)', padding: wp(4), marginBottom: hp(1.4) }}>
+                  <View style={{ borderRadius: hp(1.8), borderWidth: 1.2, borderColor: '#F4B8E4', backgroundColor: 'rgba(244,184,228,0.06)', padding: wp(4), marginBottom: hp(1.4) }}>
                     <Text style={{ color: theme.white, fontSize: hp(2.2), fontFamily: fontFamilies.bold }}>Subscribe · $25/month</Text>
                     <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: hp(1.8), fontFamily: fontFamilies.normal, marginTop: hp(0.4) }}>60 voice minutes or 240 outgoing texts</Text>
                     <TouchableOpacity
                       onPress={() => (navigation as any).navigate(routes.choosePlan)}
                       activeOpacity={0.85}
-                      style={{ marginTop: hp(1.6), height: hp(5.4), borderRadius: hp(1.4), backgroundColor: '#A6F7CB', alignItems: 'center', justifyContent: 'center' }}
+                      style={{ marginTop: hp(1.6), height: hp(5.4), borderRadius: hp(1.4), backgroundColor: '#F4B8E4', alignItems: 'center', justifyContent: 'center' }}
                     >
-                      <Text style={{ color: '#06210F', fontSize: hp(2.1), fontFamily: fontFamilies.bold }}>Subscribe</Text>
+                      <Text style={{ color: '#1E1B6E', fontSize: hp(2.1), fontFamily: fontFamilies.bold }}>Subscribe</Text>
                     </TouchableOpacity>
                   </View>
                   <TouchableOpacity
