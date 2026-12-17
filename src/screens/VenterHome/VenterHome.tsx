@@ -90,6 +90,25 @@ const VenterHome = () => {
   const payg = usePayAsYouGo();
   const _homeRoute: any = useRoute();
   const postSession = _homeRoute?.params?.postSession ?? null;
+  // Pay as you go: card on file -> choose voice or text. Shown on tap, and right after a card is added.
+  const showPaygChoice = () => {
+    Alert.alert('Pay as you go', 'Choose a session type.', [
+      { text: 'Start voice', onPress: handleCall },
+      { text: 'Start chat', onPress: handleChat },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  };
+  useFocusEffect(
+    React.useCallback(() => {
+      AsyncStorage.getItem('payg_card_just_added').then((v) => {
+        if (v === '1') {
+          AsyncStorage.removeItem('payg_card_just_added').catch(() => {});
+          showPaygChoice();
+        }
+      }).catch(() => {});
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []),
+  );
   // Show the post-session screen once; clear the flag when leaving so Home looks normal next time.
   useFocusEffect(
     React.useCallback(() => {
@@ -758,8 +777,6 @@ const handleChat = async () => {
           })() : (
             /* FREE USER + AD-FREE OPTIONS (checklist Home) */
             (() => {
-              const _have = Math.floor(Math.max(walletMinutes ?? 0, availableMins));
-              const _canStart = _have > 0 || _hasPayg;
               const freeCard = (kind: 'voice' | 'chat', icon: any, title: string) => (
                 <TouchableOpacity
                   key={kind}
@@ -798,21 +815,7 @@ const handleChat = async () => {
                     </TouchableOpacity>
                   </View>
                   <TouchableOpacity
-                    onPress={() => {
-                      if (_canStart) {
-                        Alert.alert(
-                          'Pay as you go',
-                          'Choose a session type.',
-                          [
-                            { text: 'Start voice', onPress: handleCall },
-                            { text: 'Start chat', onPress: handleChat },
-                            { text: 'Cancel', style: 'cancel' },
-                          ],
-                        );
-                      } else {
-                        payg.open();
-                      }
-                    }}
+                    onPress={() => payg.open(showPaygChoice)}
                     activeOpacity={0.85}
                     style={{ borderRadius: hp(1.8), borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', paddingHorizontal: wp(4), paddingVertical: hp(1.6), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
                   >

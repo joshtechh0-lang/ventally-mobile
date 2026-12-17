@@ -16,12 +16,14 @@ export const usePayAsYouGo = () => {
   const navigation = useNavigation();
   const [visible, setVisible] = useState(false);
 
-  const open = useCallback(async () => {
+  // open(onReady): with a saved card, onReady() runs (e.g. the call/text choice); without one, the Add card sheet opens.
+  const open = useCallback(async (onReady?: () => void) => {
     try {
       const res: any = await apiInstance.get('payments/saved-methods');
       const hasSavedCard = res?.methods?.length > 0 || res?.hasCard === true;
       if (hasSavedCard) {
-        toastSuccess({ text: 'Pay as you go is ready. Go to Home and tap Pay as you go to start a voice or chat session.' });
+        if (onReady) onReady();
+        else toastSuccess({ text: 'Pay as you go is ready. Go to Home and tap Pay as you go to start a voice or chat session.' });
       } else {
         setVisible(true);
       }

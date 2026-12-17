@@ -58,6 +58,9 @@ const AddPaymentMethodScreen = () => {
         throw new Error(presentError.message);
       }
       toastSuccess({ text: 'Card saved successfully!', theme });
+      if (fromScreen === 'PayAsYouGo') {
+        try { await AsyncStorage.setItem('payg_card_just_added', '1'); } catch {}
+      }
       finish();
     } catch (err: any) {
       setFailed(err?.message || 'Could not save your card. Please try again.');
