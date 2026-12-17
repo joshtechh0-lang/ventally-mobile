@@ -330,14 +330,32 @@ const VenterWallet = () => {
                 </Text>
               </View>
             );
-          })() : (
-            <View style={{ alignItems: 'center', marginBottom: hp(2) }}>
-              <Text style={styles.balanceTitle}>
-                {Math.floor(availableMinutes ?? balance?.minutes ?? 0)}
-              </Text>
-              <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: hp(1.5), fontFamily: fontFamilies.normal }}>minutes</Text>
-            </View>
-          )}
+          })() : (() => {
+            // Free ad reward is "use it or lose it": show it as texts (text reward) or free minutes (voice reward), never as paid minutes
+            const _all = availableMinutes ?? balance?.minutes ?? 0;
+            const _free = Number((balance as any)?.free_minutes) || 0;
+            const _freeVoice = (balance as any)?.free_reward_type === 'voice';
+            const _paid = Math.max(0, _all - _free);
+            const _freeOnly = _free > 0 && _paid < 1;
+            const _freeTexts = Math.floor(_free / 0.565 + 0.01);
+            const _freeText = _freeVoice ? `${Math.floor(_free)} free minutes` : `${_freeTexts} free outgoing texts`;
+            const _subStyle = { color: 'rgba(255,255,255,0.5)', fontSize: hp(1.5), fontFamily: fontFamilies.normal } as const;
+            const _noteStyle = { color: 'rgba(255,255,255,0.4)', fontSize: hp(1.3), fontFamily: fontFamilies.normal, marginTop: hp(0.6), textAlign: 'center' } as const;
+            return (
+              <View style={{ alignItems: 'center', marginBottom: hp(2) }}>
+                <Text style={styles.balanceTitle}>
+                  {_freeOnly ? (_freeVoice ? Math.floor(_free) : _freeTexts) : Math.floor(_all - _free)}
+                </Text>
+                <Text style={_subStyle}>{_freeOnly ? (_freeVoice ? 'free minutes' : 'outgoing texts left') : 'minutes'}</Text>
+                {_freeOnly && (
+                  <Text style={_noteStyle}>Free reward. It ends when your session ends.</Text>
+                )}
+                {!_freeOnly && _free > 0 && (
+                  <Text style={_noteStyle}>+ {_freeText}. Free reward ends when your session ends.</Text>
+                )}
+              </View>
+            );
+          })()}
           <Button
             title={t('Wallet.addFunds')}
             onPress={handleAddFunds}

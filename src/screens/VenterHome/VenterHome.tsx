@@ -122,6 +122,21 @@ const VenterHome = () => {
   const dispatch = useDispatch()
   const { getSubscription, getBalance } = useWallet();
 
+  // Refresh the balance whenever Home comes back into view (free reward time ends with the session)
+  useFocusEffect(
+    React.useCallback(() => {
+      let live = true;
+      getBalance().then((res: any) => {
+        if (!live) return;
+        const balanceData = res?.data?.balance ?? res?.balance ?? {};
+        setWalletMinutes(balanceData?.minutes ?? 0);
+        setWalletBalance(balanceData);
+        setAvailableMins(Number(res?.availableMinutes ?? res?.data?.availableMinutes ?? 0) || 0);
+      }).catch(() => {});
+      return () => { live = false; };
+    }, []),
+  );
+
   // Check balance + subscription on mount
   useEffect(() => {
     getBalance().then((res: any) => {
@@ -745,6 +760,11 @@ const handleChat = async () => {
             (() => {
               const _have = Math.floor(Math.max(walletMinutes ?? 0, availableMins));
               const _canStart = _have > 0 || _hasPayg;
+              const _freeMins = Number(walletBalance?.free_minutes) || 0;
+              const _freeOnly = _freeMins > 0 && _have - _freeMins < 1;
+              const _haveLabel = _freeOnly
+                ? (walletBalance?.free_reward_type === 'voice' ? `${Math.floor(_freeMins)} free minutes` : `${Math.floor(_freeMins / 0.565 + 0.01)} free texts`)
+                : `${_have} minutes`;
               const freeCard = (kind: 'voice' | 'chat', icon: any, title: string) => (
                 <TouchableOpacity
                   key={kind}
@@ -781,7 +801,7 @@ const handleChat = async () => {
                     onPress={() => {
                       if (_canStart) {
                         Alert.alert(
-                          _have > 0 ? `You have ${_have} minutes` : 'Pay as you go',
+                          _have > 0 ? `You have ${_haveLabel}` : 'Pay as you go',
                           'Choose a session type.',
                           [
                             { text: 'Start voice', onPress: handleCall },

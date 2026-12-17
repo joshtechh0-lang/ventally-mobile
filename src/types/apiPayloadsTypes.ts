@@ -6,6 +6,8 @@ export interface WalletBalance {
     minutes: number;
     currency: number;
     currencyCode: string;
+    free_minutes?: number;
+    free_reward_type?: 'voice' | 'chat' | null;
 }
 
 export interface AutoRecharge {
