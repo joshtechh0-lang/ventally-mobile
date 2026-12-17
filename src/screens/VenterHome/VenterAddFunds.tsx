@@ -659,29 +659,6 @@ const VenterAddFunds = () => {
                             ))}
                         </View>
                     )}
-
-                    {/* Rather skip the ads? footer */}
-                    {!rewardClaimed && (
-                        <View style={s.skipFooter}>
-                            <Text style={s.skipLabel}>Rather skip the ads?</Text>
-                            <View style={s.skipRow}>
-                                <TouchableOpacity
-                                    style={s.skipBtn}
-                                    onPress={() => (navigation as any).navigate(routes.venterUpgradePlan)}
-                                    activeOpacity={0.8}
-                                >
-                                    <Text style={s.skipBtnText}>Subscribe $25/mo</Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    style={s.skipBtn}
-                                    onPress={() => { setShowAdsView(false); handleStartSession(); }}
-                                    activeOpacity={0.8}
-                                >
-                                    <Text style={s.skipBtnText}>Pay as you go</Text>
-                                </TouchableOpacity>
-                            </View>
-                        </View>
-                    )}
                 </ScrollView>
             </HomeWrapper>
         );
