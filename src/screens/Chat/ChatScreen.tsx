@@ -82,22 +82,24 @@ const ChatScreen = ({ route }: any) => {
   }, [isVenter]);
 
   // ── Remaining outgoing texts (only the venter's own messages count) ──
-  const [textsLeft, setTextsLeft] = useState<number | null>(null);
+  // Chats are billed when the session ends, so the wallet does not move while chatting.
+  // Read the starting allowance once, then subtract the venter's own messages.
+  const [startTexts, setStartTexts] = useState<number | null>(null);
   const myMessageCount = messages.filter((m: any) => m?.sender?.isMe).length;
+  const textsLeft = startTexts === null ? null : Math.max(0, startTexts - myMessageCount);
   useEffect(() => {
     if (!isVenter) return;
-    const t = setTimeout(() => {
-      getBalance().then((res: any) => {
-        const bal = res?.data?.balance ?? res?.balance ?? {};
-        const memberMins = Number(bal?.member_minutes ?? 0);
-        const mins = Math.max(Number(bal?.minutes ?? 0), Number(res?.availableMinutes ?? res?.data?.availableMinutes ?? 0), memberMins);
-        if (mins > 0) setTextsLeft(memberMins > 0 ? Math.floor(memberMins * 4) : Math.floor(mins / 0.565));
-        else setTextsLeft(0);
-      }).catch(() => {});
-    }, 800);
-    return () => clearTimeout(t);
+    let live = true;
+    getBalance().then((res: any) => {
+      if (!live) return;
+      const bal = res?.data?.balance ?? res?.balance ?? {};
+      const memberMins = Number(bal?.member_minutes ?? 0);
+      const mins = Math.max(Number(bal?.minutes ?? 0), Number(res?.availableMinutes ?? res?.data?.availableMinutes ?? 0), memberMins);
+      setStartTexts(mins > 0 ? (memberMins > 0 ? Math.floor(memberMins * 4) : Math.floor(mins / 0.565 + 0.01)) : 0);
+    }).catch(() => {});
+    return () => { live = false; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isVenter, myMessageCount]);
+  }, [isVenter]);
 
   // ── Check elapsed time vs ad_minutes; warn at ≤ 2 min remaining ──
   useEffect(() => {
