@@ -785,6 +785,11 @@ const handleChat = async () => {
                       {freeCard('chat', chatMessages, '20 outgoing texts')}
                     </View>
                   )}
+                  {adClaimedToday && (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', borderRadius: hp(3), borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', backgroundColor: 'rgba(0,0,0,0.2)', paddingVertical: hp(1), paddingHorizontal: wp(4), marginBottom: hp(2.4) }}>
+                      <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: hp(1.7), fontFamily: fontFamilies.medium }}>{'\u23F1  Next free session in 24 hours'}</Text>
+                    </View>
+                  )}
                   <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(2.4), color: theme.white, marginBottom: hp(1.4) }}>Start an ad-free session</Text>
                   <View style={{ borderRadius: hp(1.8), borderWidth: 1.2, borderColor: '#F4B8E4', backgroundColor: 'rgba(244,184,228,0.06)', padding: wp(4), marginBottom: hp(1.4) }}>
                     <Text style={{ color: theme.white, fontSize: hp(2.2), fontFamily: fontFamilies.bold }}>Subscribe · $25/month</Text>
