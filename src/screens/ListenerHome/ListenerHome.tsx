@@ -613,7 +613,7 @@ const ListenerHome = () => {
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => (navigation as any).navigate(routes.affiliate)}
+          onPress={() => (navigation as any).navigate(routes.listenerInternal, { screen: routes.affiliate })}
           style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: hp(1.5), padding: hp(1.5), flexDirection: 'row', alignItems: 'center', gap: wp(2) }}
         >
           <Text style={{ fontSize: hp(2) }}>🌐</Text>
