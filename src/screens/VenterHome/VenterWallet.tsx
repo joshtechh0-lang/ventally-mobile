@@ -347,12 +347,6 @@ const VenterWallet = () => {
                   {_freeOnly ? (_freeVoice ? Math.floor(_free) : _freeTexts) : Math.floor(_all - _free)}
                 </Text>
                 <Text style={_subStyle}>{_freeOnly ? (_freeVoice ? 'free minutes' : 'outgoing texts left') : 'minutes'}</Text>
-                {_freeOnly && (
-                  <Text style={_noteStyle}>Free reward. It ends when your session ends.</Text>
-                )}
-                {!_freeOnly && _free > 0 && (
-                  <Text style={_noteStyle}>+ {_freeText}. Free reward ends when your session ends.</Text>
-                )}
               </View>
             );
           })()}
