@@ -154,10 +154,6 @@ export const IncomingCallOverlay = () => {
 
   const isCall = currentRequest.type === 'call';
   const callerName = currentRequest.title ?? 'Anonymous';
-  const ratePerMinute = currentRequest.ratePerMinute;
-  const rateDisplay = ratePerMinute
-    ? `$${Number(ratePerMinute).toFixed(2)}/min`
-    : '$0.30/min';
 
   // Minimized banner — absolutely positioned, passes touches through except on the banner itself
   if (visible && minimized) {
@@ -226,15 +222,6 @@ export const IncomingCallOverlay = () => {
             {isCall ? 'Incoming voice request' : 'Incoming text request'}
           </Text>
           <Text style={styles.sheetSubtitle}>A venter is ready to connect.</Text>
-
-          <View style={styles.rateCard}>
-            <View style={styles.rateLeft}>
-              <Text style={styles.rateLabel}>Your rate</Text>
-              <Text style={styles.rateHint}>Paid for time in session</Text>
-            </View>
-            <View style={styles.rateDivider} />
-            <Text style={styles.rateValue} numberOfLines={1} adjustsFontSizeToFit>{rateDisplay}</Text>
-          </View>
 
           <TouchableOpacity style={styles.acceptBtn} onPress={handleAccept} activeOpacity={0.85}>
             <Text style={styles.acceptText}>Accept request</Text>
