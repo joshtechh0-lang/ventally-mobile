@@ -760,11 +760,6 @@ const handleChat = async () => {
             (() => {
               const _have = Math.floor(Math.max(walletMinutes ?? 0, availableMins));
               const _canStart = _have > 0 || _hasPayg;
-              const _freeMins = Number(walletBalance?.free_minutes) || 0;
-              const _freeOnly = _freeMins > 0 && _have - _freeMins < 1;
-              const _haveLabel = _freeOnly
-                ? (walletBalance?.free_reward_type === 'voice' ? `${Math.floor(_freeMins)} free minutes` : `${Math.floor(_freeMins / 0.565 + 0.01)} free texts`)
-                : `${_have} minutes`;
               const freeCard = (kind: 'voice' | 'chat', icon: any, title: string) => (
                 <TouchableOpacity
                   key={kind}
@@ -806,7 +801,7 @@ const handleChat = async () => {
                     onPress={() => {
                       if (_canStart) {
                         Alert.alert(
-                          _have > 0 ? `You have ${_haveLabel}` : 'Pay as you go',
+                          'Pay as you go',
                           'Choose a session type.',
                           [
                             { text: 'Start voice', onPress: handleCall },
