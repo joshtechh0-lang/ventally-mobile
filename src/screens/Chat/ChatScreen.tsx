@@ -87,6 +87,9 @@ const ChatScreen = ({ route }: any) => {
   const [startTexts, setStartTexts] = useState<number | null>(null);
   const myMessageCount = messages.filter((m: any) => m?.sender?.isMe).length;
   const textsLeft = startTexts === null ? null : Math.max(0, startTexts - myMessageCount);
+  // Only people chatting on a free ad reward are stopped at 0 texts; paid users and members are never cut off by the app
+  const [freeOnlyChat, setFreeOnlyChat] = useState(false);
+  const sendBlocked = isVenter && freeOnlyChat && textsLeft === 0;
   useEffect(() => {
     if (!isVenter) return;
     let live = true;
@@ -96,6 +99,8 @@ const ChatScreen = ({ route }: any) => {
       const memberMins = Number(bal?.member_minutes ?? 0);
       const mins = Math.max(Number(bal?.minutes ?? 0), Number(res?.availableMinutes ?? res?.data?.availableMinutes ?? 0), memberMins);
       setStartTexts(mins > 0 ? (memberMins > 0 ? Math.floor(memberMins * 4) : Math.floor(mins / 0.565 + 0.01)) : 0);
+      const freeMins = Number(bal?.free_minutes ?? 0);
+      setFreeOnlyChat(memberMins <= 0 && freeMins > 0 && (mins - freeMins) < 1);
     }).catch(() => {});
     return () => { live = false; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -363,6 +368,7 @@ const ChatScreen = ({ route }: any) => {
   };
 
   const handleSend = () => {
+    if (sendBlocked) return;
     if (message.trim() && conversationId) {
       socket.emit("chat:message", {
         conversationId,
@@ -553,6 +559,15 @@ const ChatScreen = ({ route }: any) => {
           </View>
         )}
 
+        {/* Free texts used up */}
+        {conversationId && isChatActive && sendBlocked && (
+          <View style={{ paddingHorizontal: wp(5), paddingBottom: hp(1) }}>
+            <Text style={{ color: 'rgba(255,255,255,0.8)', fontFamily: fontFamilies.medium, fontSize: hp(1.5), textAlign: 'center' }}>
+              You've used your free texts. Subscribe or use Pay as you go to keep going.
+            </Text>
+          </View>
+        )}
+
         {/* Input — only shown when the session is still active */}
         {conversationId && isChatActive && <View style={styles.inputContainer}>
           <GlassWrapper style={styles.inputWrapperGlass}>
@@ -567,8 +582,9 @@ const ChatScreen = ({ route }: any) => {
             />
           </GlassWrapper>
           <TouchableOpacity
-            style={styles.sendButton}
+            style={[styles.sendButton, sendBlocked && { opacity: 0.35 }]}
             onPress={handleSend}
+            disabled={sendBlocked}
             activeOpacity={0.8}
           >
             <GlassWrapper opacity={0.03} style={styles.sendButton} >
