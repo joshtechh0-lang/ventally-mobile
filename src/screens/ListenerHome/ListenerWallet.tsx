@@ -201,25 +201,6 @@ const ListenerWallet = () => {
           </GlassView>
         </View>
 
-        {/* Payout rate info */}
-        <View style={{ backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: hp(1.8), padding: hp(1.8), marginBottom: hp(2.5), borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.1)' }}>
-          <Text style={{ fontFamily: fontFamilies.semiBold, fontSize: hp(1.3), color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: hp(1) }}>
-            Your payout rate
-          </Text>
-          <View style={{ flexDirection: 'row', gap: wp(5), marginBottom: hp(1) }}>
-            <View>
-              <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(1.9), color: theme.white }}>~$0.15<Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.4), color: 'rgba(255,255,255,0.5)' }}>/min</Text></Text>
-              <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.3), color: 'rgba(255,255,255,0.45)', marginTop: hp(0.2) }}>Ad-funded sessions</Text>
-            </View>
-            <View style={{ width: 1, backgroundColor: 'rgba(255,255,255,0.1)' }} />
-            <View>
-              <Text style={{ fontFamily: fontFamilies.bold, fontSize: hp(1.9), color: theme.white }}>~$0.20<Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.4), color: 'rgba(255,255,255,0.5)' }}>/min</Text></Text>
-              <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.3), color: 'rgba(255,255,255,0.45)', marginTop: hp(0.2) }}>Paid sessions</Text>
-            </View>
-          </View>
-          <Text style={{ fontFamily: fontFamilies.normal, fontSize: hp(1.3), color: 'rgba(255,255,255,0.3)' }}>🔒 Your rate is locked in at the start of each session</Text>
-        </View>
-
         {/* <GlassView bordered glassStyles={styles.chartCard}>
           <Text style={styles.sectionTitle}>{t('Listener.wallet.activityBreakdown')}</Text>
           <LineChart
