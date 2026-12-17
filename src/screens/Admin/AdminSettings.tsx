@@ -84,6 +84,10 @@ const AdminSettings = ({ navigation }: any) => {
             onPress={() => (navigation as any).navigate(routes.adminInternal, { screen: routes.venterNotifications })}
           />
           <SettingsItem
+            title="Withdrawal requests"
+            onPress={() => (navigation as any).navigate(routes.adminInternal, { screen: routes.adminWithdrawalRequests })}
+          />
+          <SettingsItem
             title={t('Admin.settings.options.paymentHistory')}
             onPress={() => (navigation as any).navigate(routes.adminInternal, { screen: routes.adminPaymentHistory })}
           />

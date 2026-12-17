@@ -92,7 +92,7 @@ const PayoutMethodScreen = () => {
         try {
             const res: any = await apiInstance.post('earnings/withdraw', { amount });
             if (res?.data?.success || res?.status === 200 || res?.status === 201) {
-                toastSuccess({ text: t('Listener.wallet.withdrawSuccess', 'Withdrawal request submitted successfully') });
+                toastSuccess({ text: res?.data?.data?.status === 'pending' || res?.data?.status === 'pending' || res?.data?.payout?.status === 'pending' ? 'Request sent. It is waiting for approval and you will be notified.' : t('Listener.wallet.withdrawSuccess', 'Withdrawal request submitted successfully'), duration: 5000 });
                 setShowWithdrawModal(false);
                 setAvailableBalance(prev => prev - amount);
             }

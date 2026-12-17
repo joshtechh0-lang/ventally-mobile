@@ -192,8 +192,11 @@ const PayoutSettings = () => {
                             {formatDateDayTime(item.processedAt || item.createdAt)}
                         </Text>
                         <View style={[styles.statusBadge, { backgroundColor: statusColor + '25', alignSelf: 'flex-end' }]}>
-                            <Text style={[styles.statusText, { color: statusColor }]}>{item.status}</Text>
+                            <Text style={[styles.statusText, { color: statusColor }]}>{({ pending: 'Waiting for approval', completed: 'Approved', cancelled: 'Declined', processing: 'Processing', failed: 'Failed' } as any)[item.status] || item.status}</Text>
                         </View>
+                        {item.status === 'cancelled' && (item as any).failureReason ? (
+                            <Text style={[styles.date, { textAlign: 'right' }]}>{(item as any).failureReason}</Text>
+                        ) : null}
                     </View>
 
                 </View>

@@ -3,6 +3,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { routes } from './routes';
 import AdminUserDetail from '../screens/Admin/AdminUserDetail';
 import AdminListenerRequests from '../screens/Admin/AdminListenerRequests';
+import AdminWithdrawalRequests from '../screens/Admin/AdminWithdrawalRequests';
 import AdminReviewRequest from '../screens/Admin/AdminReviewRequest';
 import AdminSubAdminProfile from '../screens/Admin/AdminSubAdminProfile';
 import AdminAddSubAdmin from '../screens/Admin/AdminAddSubAdmin';
@@ -31,6 +32,7 @@ const AdminInternalStack = () => {
         <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name={routes.adminUserDetail} component={AdminUserDetail} />
             <Stack.Screen name={routes.adminListenerRequests} component={AdminListenerRequests} />
+            <Stack.Screen name={routes.adminWithdrawalRequests} component={AdminWithdrawalRequests} />
             <Stack.Screen name={routes.adminReviewRequest} component={AdminReviewRequest} />
             <Stack.Screen name={routes.adminSubAdminProfile} component={AdminSubAdminProfile} />
             <Stack.Screen name={routes.adminAddSubAdmin} component={AdminAddSubAdmin} />

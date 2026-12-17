@@ -151,6 +151,7 @@ export const routes = {
   listenerChangeAccountType: 'listenerChangeAccountType',
   adminUserDetail: 'adminUserDetail',
   adminListenerRequests: 'adminListenerRequests',
+  adminWithdrawalRequests: 'adminWithdrawalRequests',
   adminReviewRequest: 'adminReviewRequest',
   adminInternal: 'adminInternal',
   adminSubAdminProfile: 'adminSubAdminProfile',
