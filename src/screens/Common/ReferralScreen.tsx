@@ -127,7 +127,7 @@ const ReferralScreen = () => {
     codeRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: theme.surface,
+      backgroundColor: 'rgba(0,0,0,0.28)',
       borderRadius: wp(3),
       borderWidth: 1,
       borderColor: theme.white + '22',
@@ -173,7 +173,7 @@ const ReferralScreen = () => {
     },
     statCard: {
       flex: 1,
-      backgroundColor: theme.surface,
+      backgroundColor: 'rgba(0,0,0,0.28)',
       borderRadius: wp(3),
       borderWidth: 1,
       borderColor: theme.white + '15',
@@ -199,7 +199,7 @@ const ReferralScreen = () => {
       marginBottom: hp(0.5),
     },
     howItWorksCard: {
-      backgroundColor: theme.surface,
+      backgroundColor: 'rgba(0,0,0,0.28)',
       borderRadius: wp(3),
       borderWidth: 1,
       borderColor: theme.white + '15',
@@ -239,7 +239,7 @@ const ReferralScreen = () => {
     referralItem: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: theme.surface,
+      backgroundColor: 'rgba(0,0,0,0.28)',
       borderRadius: wp(3),
       borderWidth: 1,
       borderColor: theme.white + '15',
