@@ -274,8 +274,8 @@ const VenterAddFunds = () => {
             setShowRewardChoice(false);
             toastSuccess({
                 text: type === 'voice'
-                    ? '10 free voice minutes added to your Wallet!'
-                    : '20 free outgoing texts added to your Wallet!',
+                    ? 'Reward unlocked. Connecting you to a listener…'
+                    : 'Reward unlocked. Connecting you to a listener…',
             });
             // Send the call/chat request straight away with the reward just earned
             setTimeout(async () => {
@@ -559,7 +559,7 @@ const VenterAddFunds = () => {
                             {adsWatched === 2 && '2 of 3 ads complete. One more to go.'}
                             {adsWatched >= 3 && !rewardClaimed && !claimedToday && (selectedReward ? '🎉 All 3 watched. Finding you a listener…' : '🎉 All 3 watched — choose your reward below!')}
                             {claimedToday && !rewardClaimed && '✅ Today\'s reward is claimed. New ads unlock tomorrow.'}
-                            {rewardClaimed && '✅ Reward added to your Wallet!'}
+                            {rewardClaimed && '✅ Reward unlocked. Connecting you now…'}
                         </Text>
                     </View>
 
