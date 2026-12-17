@@ -203,7 +203,7 @@ export const IncomingCallOverlay = () => {
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType="fade"
       statusBarTranslucent
       onRequestClose={handleDecline}
     >
@@ -249,8 +249,12 @@ export const IncomingCallOverlay = () => {
 };
 
 const styles_sheet = {
-  sheetBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
+  sheetBackdrop: { flex: 1, justifyContent: 'flex-end', alignItems: 'stretch', backgroundColor: 'rgba(0,0,0,0.45)' },
   sheet: {
+    width: '100%',
+    alignSelf: 'stretch',
+    overflow: 'hidden',
+    backgroundColor: '#06394C',
     borderTopLeftRadius: 38,
     borderTopRightRadius: 38,
     borderWidth: 1,
