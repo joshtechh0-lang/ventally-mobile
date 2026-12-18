@@ -59,8 +59,10 @@ const LogIn = () => {
 
   useEffect(() => {
     GoogleSignin.configure({
-      webClientId: '881570925381-hd7mu5p1oh85l63u26htofmkiejt4ipa.apps.googleusercontent.com',
-      iosClientId: '881570925381-3fp39no4gkasrppedgk3a4etrl2d479f.apps.googleusercontent.com',
+      webClientId: Platform.OS === 'ios'
+        ? '477948157179-so7nla6jlavntiooev5baa3a1kuae489.apps.googleusercontent.com'
+        : '881570925381-hd7mu5p1oh85l63u26htofmkiejt4ipa.apps.googleusercontent.com',
+      iosClientId: '477948157179-mj2c6p8jj8071hv3oc856nt4bprraqdk.apps.googleusercontent.com',
       offlineAccess: true,
       forceCodeForRefreshToken: true,
       scopes: ['profile', 'email'],
