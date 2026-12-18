@@ -206,7 +206,9 @@ const ListenerRequests = () => {
     // "Declined" when the listener declined it. For voice calls the server only uses 'declined' for that;
     // for chats it also uses it for "taken by someone else" / "venter cancelled", so use what this phone recorded.
     const _isCall = /call|voice/i.test(String(item.requestType || ''));
-    const _declinedByMe = item.status === 'declined' && (_isCall || declinedIds.has(item.id) || declinedIds.has(item.requestId));
+    const _recordedHere = declinedIds.has(item.id) || declinedIds.has(item.requestId);
+    const _declinedByMe = (item.status === 'declined' && (_isCall || _recordedHere))
+      || (_recordedHere && ['requesting', 'ringing', 'pending', 'cancelled', 'missed'].includes(String(item.status)));
     const statusLabel = _declinedByMe ? 'Declined' : (STATUS_LABEL[item.status] ?? item.status);
     const isActive = item.status === 'active';
 
