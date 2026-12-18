@@ -14,7 +14,7 @@ import apiInstance from '../api/apiInstance';
 import { sessionStarted, chatSessionStarted, setAgoraCallData } from '../store/slices/callSlice';
 import { setSessionInfo } from '../store/slices/sessionSlice';
 import { callIcon, messagesIcon } from '../assets/icons';
-import { stopForegroundSessionLoop } from '../hooks/UseNotifications';
+import { stopForegroundSessionLoop, csLog } from '../hooks/UseNotifications';
 import { showRequestOutcome } from '../utils/requestOutcome';
 
 export const IncomingCallOverlay = () => {
@@ -62,9 +62,12 @@ export const IncomingCallOverlay = () => {
     acceptingRef.current = true;
     stopForegroundSessionLoop();
     dismissedRequestIds.add(currentRequest.id);
+    let accepted = false;
     try {
       if (currentRequest.type === 'call') {
         const res = await apiInstance.post(`calls/${currentRequest.id}/accept`);
+        accepted = true;
+        csLog(`[Accept] call accepted by server (id ${String(currentRequest.id).slice(0, 8)})`).catch(() => {});
         const callData = res?.data?.call ?? res?.data ?? {};
         dispatch(setAgoraCallData({
           token: callData.token ?? null,
@@ -100,6 +103,8 @@ export const IncomingCallOverlay = () => {
         } as never);
       } else {
         const res = await apiInstance.post(`conversations/${currentRequest.id}/accept`);
+        accepted = true;
+        csLog(`[Accept] chat accepted by server (id ${String(currentRequest.id).slice(0, 8)})`).catch(() => {});
         const conversation = res?.data?.conversation ?? res?.data;
         dispatch(removeRequest(currentRequest.id));
         dispatch(chatSessionStarted({ chatData: res?.data, chatStartTime: Date.now() }));
@@ -126,7 +131,11 @@ export const IncomingCallOverlay = () => {
       console.error('Accept error:', err);
       const status = err?.response?.status;
       const serverMsg = err?.response?.data?.message || err?.response?.data?.error;
-      if (status && status >= 400 && status < 500) {
+      csLog(`[Accept] ERROR accepted=${accepted} status=${status ?? '-'} code=${err?.code ?? '-'} msg=${String(err?.message ?? err).slice(0, 160)} data=${JSON.stringify(err?.response?.data ?? null).slice(0, 160)}`).catch(() => {});
+      if (accepted) {
+        // The server already accepted (the call is live on its side) but the app failed to open it
+        Alert.alert('Accepted, but the call did not open', `${String(err?.message ?? err).slice(0, 140)}\n\nPlease tell support: the call is accepted on the server.`);
+      } else if (status && status >= 400 && status < 500) {
         // The request is no longer available (cancelled, taken or expired): clear it so the overlay does not stay stuck
         dispatch(removeRequest(currentRequest.id));
         setVisible(false);
@@ -136,7 +145,7 @@ export const IncomingCallOverlay = () => {
       } else {
         // Network problem: allow a retry
         dismissedRequestIds.delete(currentRequest.id);
-        Alert.alert('Could not accept', 'Please check your connection and try again.');
+        Alert.alert('Could not accept', `No answer from the server (${err?.code ?? err?.message ?? 'unknown'}). Please try again.`);
       }
     } finally {
       acceptingRef.current = false;
