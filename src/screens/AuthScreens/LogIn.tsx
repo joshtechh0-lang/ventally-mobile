@@ -32,6 +32,7 @@ import {
   GoogleSignin,
   statusCodes,
 } from "@react-native-google-signin/google-signin";
+import { configureGoogleSignIn } from '../../utils/googleSignInConfig';
 import BiometricAuth from '../../hooks/Biometrics';
 import biometricApi from '../../api/biometricApi';
 import { getBiometricEmail, getDeviceId, isBiometricLoginSetup } from '../../utils/deviceInfo';
@@ -58,15 +59,7 @@ const LogIn = () => {
   const [isBiometricRegistered, setIsBiometricRegistered] = useState(false);
 
   useEffect(() => {
-    GoogleSignin.configure({
-      webClientId: Platform.OS === 'ios'
-        ? '477948157179-so7nla6jlavntiooev5baa3a1kuae489.apps.googleusercontent.com'
-        : '881570925381-hd7mu5p1oh85l63u26htofmkiejt4ipa.apps.googleusercontent.com',
-      iosClientId: '477948157179-mj2c6p8jj8071hv3oc856nt4bprraqdk.apps.googleusercontent.com',
-      offlineAccess: true,
-      forceCodeForRefreshToken: true,
-      scopes: ['profile', 'email'],
-    });
+    configureGoogleSignIn();
   }, []);
 
   useEffect(() => {
@@ -167,6 +160,7 @@ const LogIn = () => {
 
   const handleGoogleLogin = async () => {
     try {
+      configureGoogleSignIn();
       await GoogleSignin.hasPlayServices();
       const currentUser = GoogleSignin.getCurrentUser();
       if (currentUser) await GoogleSignin.signOut();

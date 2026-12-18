@@ -27,6 +27,7 @@ import {
   GoogleSignin,
   statusCodes,
 } from "@react-native-google-signin/google-signin";
+import { configureGoogleSignIn } from '../../utils/googleSignInConfig';
 import { useListenerNavigation } from '../../hooks/useListenerNavigation';
 import { useVenterNavigation } from '../../hooks/useVenterNavigation';
 import { useAbandonedSignup } from '../../hooks/useAbandonedSignup';
@@ -73,15 +74,7 @@ const SignUp = ({ route }: any) => {
 
   useEffect(() => {
     try {
-      GoogleSignin.configure({
-        webClientId: Platform.OS === 'ios'
-          ? '477948157179-so7nla6jlavntiooev5baa3a1kuae489.apps.googleusercontent.com'
-          : '881570925381-hd7mu5p1oh85l63u26htofmkiejt4ipa.apps.googleusercontent.com',
-        iosClientId: '477948157179-mj2c6p8jj8071hv3oc856nt4bprraqdk.apps.googleusercontent.com',
-        offlineAccess: true,
-        forceCodeForRefreshToken: true,
-        scopes: ['profile', 'email'],
-      });
+      configureGoogleSignIn();
     } catch (e) {
       // Google sign-in setup must never take the Sign Up screen down
       console.warn('GoogleSignin.configure failed:', e);
@@ -204,6 +197,7 @@ const SignUp = ({ route }: any) => {
     }
     setUsageError('');
     try {
+      configureGoogleSignIn();
       await GoogleSignin.hasPlayServices();
       const currentUser = GoogleSignin.getCurrentUser();
       if (currentUser) await GoogleSignin.signOut();
