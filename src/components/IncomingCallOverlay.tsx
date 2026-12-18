@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Vibration, View, Text, TouchableOpacity, StyleSheet, Platform, Modal, Image } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Vibration, View, Text, TouchableOpacity, StyleSheet, Platform, Modal, Image, Alert } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fontFamilies } from '../utils/fontFamilies';
@@ -24,6 +24,7 @@ export const IncomingCallOverlay = () => {
   const [visible, setVisible] = useState(false);
   const [minimized, setMinimized] = useState(false);
   const insets = useSafeAreaInsets();
+  const acceptingRef = useRef(false);
 
   const currentRequest = requests.find(r => r.type === 'call') || requests[0];
 
@@ -57,7 +58,8 @@ export const IncomingCallOverlay = () => {
   if (!currentRequest) return null;
 
   const handleAccept = async () => {
-    if (!currentRequest) return;
+    if (!currentRequest || acceptingRef.current) return;
+    acceptingRef.current = true;
     stopForegroundSessionLoop();
     dismissedRequestIds.add(currentRequest.id);
     try {
@@ -120,8 +122,24 @@ export const IncomingCallOverlay = () => {
           },
         } as never);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Accept error:', err);
+      const status = err?.response?.status;
+      const serverMsg = err?.response?.data?.message || err?.response?.data?.error;
+      if (status && status >= 400 && status < 500) {
+        // The request is no longer available (cancelled, taken or expired): clear it so the overlay does not stay stuck
+        dispatch(removeRequest(currentRequest.id));
+        setVisible(false);
+        setMinimized(false);
+        Vibration.cancel();
+        Alert.alert('Request unavailable', serverMsg || 'This request was cancelled or is no longer available.');
+      } else {
+        // Network problem: allow a retry
+        dismissedRequestIds.delete(currentRequest.id);
+        Alert.alert('Could not accept', 'Please check your connection and try again.');
+      }
+    } finally {
+      acceptingRef.current = false;
     }
   };
 
