@@ -60,6 +60,7 @@ const LogIn = () => {
   useEffect(() => {
     GoogleSignin.configure({
       webClientId: '881570925381-hd7mu5p1oh85l63u26htofmkiejt4ipa.apps.googleusercontent.com',
+      iosClientId: '881570925381-3fp39no4gkasrppedgk3a4etrl2d479f.apps.googleusercontent.com',
       offlineAccess: true,
       forceCodeForRefreshToken: true,
       scopes: ['profile', 'email'],
