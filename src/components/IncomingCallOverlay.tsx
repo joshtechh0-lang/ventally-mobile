@@ -204,10 +204,14 @@ export const IncomingCallOverlay = () => {
       onRequestClose={handleDecline}
     >
       <View style={styles.sheetBackdrop}>
-        <LinearGradient
-          colors={['#06394C', '#031C26']}
-          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}
-        >
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
+          {/* Gradient is a background layer only. Putting padding on LinearGradient itself made iOS
+              apply it twice (content shifted right and clipped). */}
+          <LinearGradient
+            colors={['#06394C', '#031C26']}
+            pointerEvents="none"
+            style={StyleSheet.absoluteFill}
+          />
           <TouchableOpacity
             onPress={handleMinimize}
             activeOpacity={0.7}
@@ -229,7 +233,7 @@ export const IncomingCallOverlay = () => {
           <TouchableOpacity style={styles.declineBtn} onPress={handleDecline} activeOpacity={0.8}>
             <Text style={styles.declineText}>Decline</Text>
           </TouchableOpacity>
-        </LinearGradient>
+        </View>
       </View>
     </Modal>
   );
