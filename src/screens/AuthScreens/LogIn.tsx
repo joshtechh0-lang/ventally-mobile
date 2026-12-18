@@ -107,7 +107,7 @@ const LogIn = () => {
     finally { setLoading(false); }
   };
 
-  const handleForgotPassword = () => { (navigation as any).navigate(routes.forgotPassword); };
+  const handleForgotPassword = () => { (navigation as any).navigate(routes.resetPassword); };
   const handleSignUp = () => { navigation.navigate(routes.signUp as never); };
 
   const handleBiometricLogin = async () => {
