@@ -6,3 +6,9 @@ import { Platform } from 'react-native';
  */
 // TESTFLIGHT: admin enabled on iOS. REVIEW/DISABLE (back to Platform.OS !== 'ios') BEFORE any App Store submission.
 export const ENABLE_ADMIN_FLOW = true;
+
+/**
+ * TESTFLIGHT ONLY: shows a small 🔍 button that opens the cold-start / notification-tap log on the phone.
+ * Set to false (and rebuild) BEFORE any App Store submission.
+ */
+export const ENABLE_DEBUG_LOG = true;

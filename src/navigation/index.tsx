@@ -77,7 +77,8 @@ import ListenerSessionFeedback from '../screens/ListenerHome/ListenerSessionFeed
 import ListenerSessionRating from '../screens/ListenerHome/ListenerSessionRating';
 
 import AdminInternalStack from "./AdminInternalStack";
-import { ENABLE_ADMIN_FLOW } from "../config/featureFlags";
+import { ENABLE_ADMIN_FLOW, ENABLE_DEBUG_LOG } from "../config/featureFlags";
+import DebugOverlay from "../components/DebugOverlay";
 
 const MyStack = createStackNavigator();
 
@@ -364,6 +365,7 @@ export const MainNavigator = () => {
         </View>
       <IncomingCallOverlay />
       <RequestOutcomeModal />
+      {ENABLE_DEBUG_LOG ? <DebugOverlay /> : null}
     </NavigationContainer>
     </ThemeProvider>
   );
