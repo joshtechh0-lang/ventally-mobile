@@ -8,6 +8,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../store';
 import { removeRequest, clearRequests } from '../store/slices/listenerSlice';
 import { navigationRef, dismissedRequestIds } from '../navigation/index';
+import { markRequestDeclined } from '../utils/declinedRequests';
 import { routes } from '../navigation/routes';
 import apiInstance from '../api/apiInstance';
 import { sessionStarted, chatSessionStarted, setAgoraCallData } from '../store/slices/callSlice';
@@ -128,6 +129,7 @@ export const IncomingCallOverlay = () => {
     if (!currentRequest) return;
     stopForegroundSessionLoop();
     dismissedRequestIds.add(currentRequest.id);
+    markRequestDeclined(currentRequest.id);
     dispatch(removeRequest(currentRequest.id));
     setVisible(false);
     setMinimized(false);

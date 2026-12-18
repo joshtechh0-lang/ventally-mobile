@@ -13,6 +13,7 @@ import Button from '../../components/Button';
 import EmptyState from '../../components/shared/EmptyState';
 import { apiInstance } from '../../api';
 import socketService from '../../sockets';
+import { getDeclinedRequestIds } from '../../utils/declinedRequests';
 import { csLog } from '../../hooks/UseNotifications';
 
 const POLL_INTERVAL_MS = 8000;
@@ -68,6 +69,7 @@ const ListenerRequests = () => {
 
   const [requests, setRequests] = useState<ReceivedRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [declinedIds, setDeclinedIds] = useState<Set<string>>(new Set());
 
   const fetchReceived = useCallback(async (showLoader = false) => {
     if (showLoader) setLoading(true);
@@ -76,6 +78,7 @@ const ListenerRequests = () => {
       const res = await apiInstance.get('calls/received');
       const raw: ReceivedRequest[] = res?.data?.requests ?? [];
       await csLog(`[Activity] calls/received OK — ${raw.length} item(s)`);
+      setDeclinedIds(await getDeclinedRequestIds());
       setRequests(raw);
     } catch (e: any) {
       await csLog(`[Activity] calls/received ERROR: ${e?.message} | status=${e?.response?.status} | data=${JSON.stringify(e?.response?.data).slice(0, 200)}`);
@@ -200,7 +203,11 @@ const ListenerRequests = () => {
 
   const renderItem = ({ item }: { item: ReceivedRequest }) => {
     const statusColor = STATUS_COLOR[item.status] ?? '#9E9E9E';
-    const statusLabel = STATUS_LABEL[item.status] ?? item.status;
+    // "Declined" when the listener declined it. For voice calls the server only uses 'declined' for that;
+    // for chats it also uses it for "taken by someone else" / "venter cancelled", so use what this phone recorded.
+    const _isCall = /call|voice/i.test(String(item.requestType || ''));
+    const _declinedByMe = item.status === 'declined' && (_isCall || declinedIds.has(item.id) || declinedIds.has(item.requestId));
+    const statusLabel = _declinedByMe ? 'Declined' : (STATUS_LABEL[item.status] ?? item.status);
     const isActive = item.status === 'active';
 
     return (

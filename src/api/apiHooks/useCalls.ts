@@ -1,4 +1,5 @@
 import apiInstance from '../apiInstance';
+import { markRequestDeclined } from '../../utils/declinedRequests';
 import type {
     CreateCallPayload,
     CreateCallResponse,
@@ -74,6 +75,7 @@ export const useCalls = () => {
      */
     const declineCall = async (callId: string): Promise<DeclineCallResponse> => {
         try {
+            markRequestDeclined(callId);
             const response = await apiInstance.post<DeclineCallResponse>(`calls/${callId}/decline`);
             return response?.data;
         } catch (error) {

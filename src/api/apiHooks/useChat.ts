@@ -1,4 +1,5 @@
 import apiInstance from '../apiInstance';
+import { markRequestDeclined } from '../../utils/declinedRequests';
 import type {
     CreateConversationPayload,
     CreateConversationResponse,
@@ -73,6 +74,7 @@ export const useChat = () => {
      */
     const declineConversation = async (conversationId: string): Promise<DeclineConversationResponse> => {
         try {
+            markRequestDeclined(conversationId);
             const response = await apiInstance.post<DeclineConversationResponse>(`conversations/${conversationId}/decline`);
             return response?.data;
         } catch (error) {

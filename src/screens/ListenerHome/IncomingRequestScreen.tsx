@@ -9,6 +9,7 @@ import { routes } from '../../navigation/routes';
 import Button from '../../components/Button';
 import HomeWrapper from '../../wrapper/HomeWrapper';
 import { apiInstance } from '../../api';
+import { markRequestDeclined } from '../../utils/declinedRequests';
 import { removeRequest } from '../../store/slices/listenerSlice';
 import { chatSessionStarted, sessionStarted, setJustAccepted, setAgoraCallData } from '../../store/slices/callSlice';
 import { setSessionInfo } from '../../store/slices/sessionSlice';
@@ -161,6 +162,7 @@ const IncomingRequestScreen = () => {
   const handleDecline = async () => {
     if (!request) return;
     setActioning(true);
+    markRequestDeclined(request.id);
     try {
       const endpoint = request.type === 'call'
         ? `calls/${request.id}/decline`
