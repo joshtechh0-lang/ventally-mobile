@@ -8,7 +8,7 @@ import { Platform } from 'react-native';
 export const ENABLE_ADMIN_FLOW = true;
 
 /**
- * TESTFLIGHT ONLY: shows a small 🔍 button that opens the cold-start / notification-tap log on the phone.
+ * Shows a small 🔍 button that opens the cold-start / notification-tap log on the phone. Off for normal builds; set true only to diagnose.
  * Set to false (and rebuild) BEFORE any App Store submission.
  */
-export const ENABLE_DEBUG_LOG = true;
+export const ENABLE_DEBUG_LOG = false;
